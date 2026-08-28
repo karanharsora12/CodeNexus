@@ -1,0 +1,210 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import {
+  ArrowDown,
+  ArrowUp,
+  Bookmark,
+  MessageCircle,
+  MoreHorizontal,
+  Share2,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { formatTimeAgo } from "@/lib/helper";
+import { CommentForm } from "./comment-form";
+import { CommentsSection } from "./comments-section";
+import { Suspense } from "react";
+
+interface PostDetailProps {
+  post: {
+    id: string;
+    title: string;
+    excerpt: string;
+    tags: string[];
+    commentCount: number;
+    upvotes: number;
+    createdAt: Date;
+    community: string;
+    author: string;
+  };
+}
+
+function communityHue(name: string): number {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+  }
+  return hash % 360;
+}
+
+function formatCount(value: number): string {
+  if (value >= 1000) return `${(value / 1000).toFixed(1).replace(/\.0$/, "")}k`;
+  return String(value);
+}
+
+function VoteButton({ direction }: { direction: "up" | "down" }) {
+  const Icon = direction === "up" ? ArrowUp : ArrowDown;
+  return (
+    <button
+      aria-label={direction === "up" ? "Upvote" : "Downvote"}
+      className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-muted-foreground/70 transition-colors hover:bg-accent hover:text-foreground"
+    >
+      <Icon className="size-5" strokeWidth={2.5} />
+    </button>
+  );
+}
+
+export function PostDetail({ post }: PostDetailProps) {
+  if (!post) {
+    notFound();
+  }
+
+  const hue = communityHue(post.community);
+  const formattedVotes = formatCount(post.upvotes);
+  const timeAgo = formatTimeAgo(post.createdAt);
+
+  return (
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 lg:gap-7">
+      <article className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm">
+        <div className="flex">
+          {/* Vote rail — desktop */}
+          <div className="hidden w-14 shrink-0 flex-col items-center gap-1 border-r border-border/60 bg-muted/20 py-4 sm:flex">
+            <VoteButton direction="up" />
+            <span className="my-1 text-sm font-bold tabular-nums text-foreground">
+              {formattedVotes}
+            </span>
+            <VoteButton direction="down" />
+          </div>
+
+          <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5 lg:p-6">
+            {/* Meta row */}
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground sm:text-sm">
+              <span className="flex items-center gap-1.5">
+                <span
+                  aria-hidden
+                  className="grid size-6 shrink-0 place-items-center rounded-full text-[10px] font-bold uppercase text-white ring-2 ring-foreground/10"
+                  style={{ backgroundColor: `hsl(${hue} 72% 50%)` }}
+                >
+                  {post.community.charAt(0)}
+                </span>
+                <Link
+                  href={`/community/${post.community}`}
+                  className="font-bold text-foreground/90 transition-colors hover:text-primary"
+                >
+                  r/{post.community}
+                </Link>
+              </span>
+
+              <span className="shrink-0 text-border/70" aria-hidden>
+                •
+              </span>
+
+              <span>
+                Posted by{" "}
+                <Link
+                  href="/profile"
+                  className="font-medium transition-colors hover:text-foreground hover:underline"
+                >
+                  {post.author}
+                </Link>
+              </span>
+
+              <span className="shrink-0 text-border/70" aria-hidden>
+                •
+              </span>
+              <span>{timeAgo}</span>
+            </div>
+
+            {/* Title */}
+            <h1 className="mt-4 text-xl font-bold leading-tight tracking-tight text-foreground sm:text-2xl lg:text-3xl">
+              {post.title}
+            </h1>
+
+            {/* Tags */}
+            {post.tags && post.tags.length > 0 && (
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {post.tags.map((tag) => (
+                  <Link key={tag} href={`/category/${tag.toLowerCase()}`}>
+                    <Badge
+                      variant="secondary"
+                      className="rounded-md bg-muted/50 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    >
+                      {tag}
+                    </Badge>
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            {/* Content (Excerpt) */}
+            <div className="mt-5 text-sm leading-relaxed text-foreground sm:text-base md:leading-loose">
+              {post.excerpt.split("\n").map((paragraph, idx) => (
+                <p key={idx} className="mb-4 last:mb-0">
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+
+            {/* Action bar */}
+            <div className="mt-6 flex flex-wrap items-center gap-2">
+              {/* Mobile vote controls */}
+              <div className="flex shrink-0 items-center gap-0.5 rounded-full border border-border/50 bg-muted/40 py-1 pl-1 pr-3 sm:hidden">
+                <VoteButton direction="up" />
+                <span className="px-2 text-xs font-bold tabular-nums">
+                  {formattedVotes}
+                </span>
+                <VoteButton direction="down" />
+              </div>
+
+              <Button
+                variant="secondary"
+                className="gap-2 rounded-full font-semibold hover:bg-secondary/80"
+              >
+                <MessageCircle className="size-4" />
+                {post.commentCount} Comments
+              </Button>
+
+              <Button
+                variant="ghost"
+                className="gap-2 rounded-full font-medium text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+              >
+                <Share2 className="size-4" />
+                Share
+              </Button>
+
+              <Button
+                variant="ghost"
+                className="gap-2 rounded-full font-medium text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+              >
+                <Bookmark className="size-4" />
+                Save
+              </Button>
+
+              <Button
+                variant="ghost"
+                size="icon"
+                className="ml-auto shrink-0 rounded-full text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+              >
+                <MoreHorizontal className="size-5" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      {/* Comments section */}
+      <div className="rounded-2xl border border-border/70 bg-card p-4 sm:p-6 shadow-sm">
+        <h2 className="mb-6 text-lg font-semibold tracking-tight text-foreground">
+          Comments ({post.commentCount})
+        </h2>
+        
+        <CommentForm postId={post.id} />
+        
+        <Suspense fallback={<div className="mt-8 text-center text-sm text-muted-foreground">Loading comments...</div>}>
+          <CommentsSection postId={post.id} />
+        </Suspense>
+      </div>
+    </div>
+  );
+}

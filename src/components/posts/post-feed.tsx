@@ -1,21 +1,27 @@
-import { db } from "@/lib/db"
-import { posts, communities, users } from "@/lib/db/schema"
-import { desc, eq, arrayContains } from "drizzle-orm"
-import { PostCard } from "@/components/posts/post-card"
-import { Flame, Star, Clock, Sparkles } from "lucide-react"
-import Link from "next/link"
-import { cn } from "@/lib/utils"
-import { formatTimeAgo } from "@/lib/helper"
+import { db } from "@/lib/db";
+import { posts, communities, users } from "@/lib/db/schema";
+import { desc, eq, arrayContains } from "drizzle-orm";
+import { PostCard } from "@/components/posts/post-card";
+import { Flame, Star, Clock, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { cn } from "@/lib/utils";
+import { formatTimeAgo } from "@/lib/helper";
 
 interface PostFeedProps {
-  feed: "home" | "popular" | "explore" | "following"
-  sort: string
-  title: string
-  description: string
-  category?: string
+  feed: "home" | "popular" | "explore" | "following";
+  sort: string;
+  title: string;
+  description: string;
+  category?: string;
 }
 
-export async function PostFeed({ feed, sort, title, description, category }: PostFeedProps) {
+export async function PostFeed({
+  feed,
+  sort,
+  title,
+  description,
+  category,
+}: PostFeedProps) {
   let orderClause = desc(posts.createdAt);
   if (sort === "top") orderClause = desc(posts.upvotes);
   if (sort === "hot") orderClause = desc(posts.commentCount); // using commentCount as a proxy for hot
@@ -51,23 +57,19 @@ export async function PostFeed({ feed, sort, title, description, category }: Pos
   }));
 
   const getHref = (targetFeed: string) => {
-    const route = targetFeed === "home" ? "/" : `/${targetFeed}`
-    return `${route}?sort=${sort}`
-  }
+    const route = targetFeed === "home" ? "/" : `/${targetFeed}`;
+    return `${route}?sort=${sort}`;
+  };
 
   const getSortHref = (targetSort: string) => {
-    const route = feed === "home" ? "/" : `/${feed}`
-    return `${route}?sort=${targetSort}`
-  }
+    const route = feed === "home" ? "/" : `/${feed}`;
+    return `${route}?sort=${targetSort}`;
+  };
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 lg:gap-7">
-
       {/* Welcome Banner */}
       <section className="flex flex-col gap-1.5 pb-1">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
-          Developer Feed
-        </span>
         <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-4xl">
           {title}
         </h1>
@@ -79,25 +81,96 @@ export async function PostFeed({ feed, sort, title, description, category }: Pos
       {/* Feed Filters */}
       <div className="w-full">
         <div className="flex flex-col justify-between gap-4 border-b border-border/60 pb-4 sm:flex-row sm:items-center">
-
           <div className="scrollbar-hide flex items-center gap-1 overflow-x-auto pb-0.5 text-sm font-medium sm:pb-0">
-            <Link href={getHref("home")} className={cn("whitespace-nowrap border-b-2 px-1 pb-1.5 transition-colors", feed === "home" ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>Home</Link>
-            <Link href={getHref("popular")} className={cn("whitespace-nowrap border-b-2 px-1 pb-1.5 transition-colors", feed === "popular" ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>Popular</Link>
-            <Link href={getHref("explore")} className={cn("whitespace-nowrap border-b-2 px-1 pb-1.5 transition-colors", feed === "explore" ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>Explore</Link>
-            <Link href={getHref("following")} className={cn("whitespace-nowrap border-b-2 px-1 pb-1.5 transition-colors", feed === "following" ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>Following</Link>
+            <Link
+              href={getHref("home")}
+              className={cn(
+                "whitespace-nowrap border-b-2 px-1 pb-1.5 transition-colors",
+                feed === "home"
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
+            >
+              Home
+            </Link>
+            <Link
+              href={getHref("popular")}
+              className={cn(
+                "whitespace-nowrap border-b-2 px-1 pb-1.5 transition-colors",
+                feed === "popular"
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
+            >
+              Popular
+            </Link>
+            <Link
+              href={getHref("explore")}
+              className={cn(
+                "whitespace-nowrap border-b-2 px-1 pb-1.5 transition-colors",
+                feed === "explore"
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
+            >
+              Explore
+            </Link>
+            <Link
+              href={getHref("following")}
+              className={cn(
+                "whitespace-nowrap border-b-2 px-1 pb-1.5 transition-colors",
+                feed === "following"
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
+            >
+              Following
+            </Link>
           </div>
 
           <div className="flex h-9 w-max items-center rounded-full bg-muted/50 p-1 ring-1 ring-border/30">
-            <Link href={getSortHref("best")} className={cn("flex items-center gap-1.5 rounded-full px-4 py-1 text-xs transition-all", sort === "best" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
+            <Link
+              href={getSortHref("best")}
+              className={cn(
+                "flex items-center gap-1.5 rounded-full px-4 py-1 text-xs transition-all",
+                sort === "best"
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
               <Star className="h-3.5 w-3.5" /> Best
             </Link>
-            <Link href={getSortHref("hot")} className={cn("flex items-center gap-1.5 rounded-full px-4 py-1 text-xs transition-all", sort === "hot" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
+            <Link
+              href={getSortHref("hot")}
+              className={cn(
+                "flex items-center gap-1.5 rounded-full px-4 py-1 text-xs transition-all",
+                sort === "hot"
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
               <Flame className="h-3.5 w-3.5" /> Hot
             </Link>
-            <Link href={getSortHref("new")} className={cn("flex items-center gap-1.5 rounded-full px-4 py-1 text-xs transition-all", sort === "new" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
+            <Link
+              href={getSortHref("new")}
+              className={cn(
+                "flex items-center gap-1.5 rounded-full px-4 py-1 text-xs transition-all",
+                sort === "new"
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
               <Clock className="h-3.5 w-3.5" /> New
             </Link>
-            <Link href={getSortHref("top")} className={cn("flex items-center gap-1.5 rounded-full px-4 py-1 text-xs transition-all", sort === "top" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
+            <Link
+              href={getSortHref("top")}
+              className={cn(
+                "flex items-center gap-1.5 rounded-full px-4 py-1 text-xs transition-all",
+                sort === "top"
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
               <Sparkles className="h-3.5 w-3.5" /> Top
             </Link>
           </div>
@@ -110,7 +183,6 @@ export async function PostFeed({ feed, sort, title, description, category }: Pos
           <PostCard key={post.id} post={post} />
         ))}
       </div>
-
     </div>
-  )
+  );
 }
