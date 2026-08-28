@@ -1,9 +1,11 @@
 import Link from "next/link"
 import type { LucideIcon } from "lucide-react"
-import { ArrowDown, ArrowUp, Bookmark, MessageCircle, MoreHorizontal, Share2 } from "lucide-react"
+import { ArrowDown, ArrowUp, MessageCircle, MoreHorizontal } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { SaveButton } from "./save-button"
+import { ShareButton } from "./share-button"
 
 export interface Post {
   id: string;
@@ -15,6 +17,7 @@ export interface Post {
   tags: string[];
   commentCount: number;
   upvotes: number;
+  isSaved?: boolean;
 }
 
 function communityHue(name: string): number {
@@ -55,20 +58,23 @@ function FeedAction({
   icon: Icon,
   children,
   className,
+  onClick,
 }: {
   icon: LucideIcon
-  children: React.ReactNode
+  children?: React.ReactNode
   className?: string
+  onClick?: () => void
 }) {
   return (
     <button
+      onClick={onClick}
       className={cn(
         "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground",
         className
       )}
     >
       <Icon className="size-4 shrink-0" />
-      <span className="truncate">{children}</span>
+      {children && <span className="truncate">{children}</span>}
     </button>
   )
 }
@@ -170,12 +176,15 @@ export function PostCard({ post }: { post: Post }) {
             {post.commentCount}
             <span className="ml-0.5 hidden lg:inline">Comments</span>
           </FeedAction>
-          <FeedAction icon={Share2}>
-            <span className="hidden lg:inline">Share</span>
-          </FeedAction>
-          <FeedAction icon={Bookmark}>
-            <span className="hidden lg:inline">Save</span>
-          </FeedAction>
+          <ShareButton 
+            url={`${typeof window !== 'undefined' ? window.location.origin : ''}/post/${post.id}`} 
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-medium bg-transparent hover:bg-muted/70" 
+          />
+          <SaveButton 
+            postId={post.id} 
+            initialIsSaved={!!post.isSaved} 
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-medium bg-transparent hover:bg-muted/70" 
+          />
         </div>
       </div>
     </article>

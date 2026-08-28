@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
-import { posts, communities, users } from "@/lib/db/schema";
-import { desc, eq, arrayContains } from "drizzle-orm";
+import { posts, communities, users, savedPosts } from "@/lib/db/schema";
+import { desc, eq, arrayContains, and } from "drizzle-orm";
 import { PostCard } from "@/components/posts/post-card";
 import { Flame, Star, Clock, Sparkles } from "lucide-react";
 import Link from "next/link";
@@ -49,11 +49,19 @@ export async function PostFeed({
 
   const dbPosts = await query.orderBy(orderClause);
 
+  const [user] = await db.select().from(users).limit(1);
+  const savedPostIds = new Set<string>();
+  if (user) {
+    const saves = await db.select({ postId: savedPosts.postId }).from(savedPosts).where(eq(savedPosts.userId, user.id));
+    saves.forEach(s => savedPostIds.add(s.postId));
+  }
+
   const formattedPosts = dbPosts.map((p) => ({
     ...p,
     timeAgo: formatTimeAgo(p.createdAt),
     tags: p.tags || [],
     author: p.author || "Unknown",
+    isSaved: savedPostIds.has(p.id),
   }));
 
   const getHref = (targetFeed: string) => {

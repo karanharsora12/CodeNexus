@@ -5,7 +5,7 @@ import { comments, posts, users } from "@/lib/db/schema"
 import { eq, sql } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
 
-export async function addComment(postId: string, content: string) {
+export async function addComment(postId: string, content: string, parentId?: string) {
   if (!postId || !content || content.trim().length === 0) {
     return { error: "Post ID and content are required." }
   }
@@ -23,6 +23,7 @@ export async function addComment(postId: string, content: string) {
         postId,
         authorId: user.id,
         content: content.trim(),
+        parentId: parentId || null,
       })
 
       await tx

@@ -5,6 +5,7 @@ import {
   integer,
   timestamp,
   varchar,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 export const users = pgTable("users", {
@@ -60,7 +61,36 @@ export const comments = pgTable("comments", {
   authorId: text("author_id")
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
+  parentId: text("parent_id"),
   content: text("content").notNull(),
   upvotes: integer("upvotes").default(0).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+export const savedPosts = pgTable("saved_posts", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  postId: varchar("post_id", { length: 255 })
+    .notNull()
+    .references(() => posts.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const history = pgTable("history", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  postId: varchar("post_id", { length: 255 })
+    .notNull()
+    .references(() => posts.id, { onDelete: "cascade" }),
+  viewedAt: timestamp("viewed_at").defaultNow().notNull(),
+}, (t) => [
+  uniqueIndex("history_user_post_idx").on(t.userId, t.postId)
+]);

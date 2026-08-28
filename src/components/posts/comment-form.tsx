@@ -8,9 +8,11 @@ import { RichTextEditor } from "@/components/ui/rich-text-editor"
 
 interface CommentFormProps {
   postId: string
+  parentId?: string
+  onSuccess?: () => void
 }
 
-export function CommentForm({ postId }: CommentFormProps) {
+export function CommentForm({ postId, parentId, onSuccess }: CommentFormProps) {
   const [isPending, startTransition] = React.useTransition()
   const [content, setContent] = React.useState("")
 
@@ -21,11 +23,12 @@ export function CommentForm({ postId }: CommentFormProps) {
     if (!content.trim() || content === "<p></p>") return
 
     startTransition(async () => {
-      const result = await addComment(postId, content)
+      const result = await addComment(postId, content, parentId)
       if (result.error) {
         console.error(result.error)
       } else {
         setContent("")
+        if (onSuccess) onSuccess()
       }
     })
   }

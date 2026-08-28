@@ -14,6 +14,9 @@ import { cn } from "@/lib/utils";
 import { formatTimeAgo } from "@/lib/helper";
 import { CommentForm } from "./comment-form";
 import { CommentsSection } from "./comments-section";
+import { SaveButton } from "./save-button";
+import { ShareButton } from "./share-button";
+import { PostViewTracker } from "./post-view-tracker";
 import { Suspense } from "react";
 
 interface PostDetailProps {
@@ -27,6 +30,7 @@ interface PostDetailProps {
     createdAt: Date;
     community: string;
     author: string;
+    isSaved?: boolean;
   };
 }
 
@@ -66,6 +70,7 @@ export function PostDetail({ post }: PostDetailProps) {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 lg:gap-7">
+      <PostViewTracker postId={post.id} />
       <article className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm">
         <div className="flex">
           {/* Vote rail — desktop */}
@@ -165,21 +170,9 @@ export function PostDetail({ post }: PostDetailProps) {
                 {post.commentCount} Comments
               </Button>
 
-              <Button
-                variant="ghost"
-                className="gap-2 rounded-full font-medium text-muted-foreground hover:bg-muted/70 hover:text-foreground"
-              >
-                <Share2 className="size-4" />
-                Share
-              </Button>
+              <ShareButton />
 
-              <Button
-                variant="ghost"
-                className="gap-2 rounded-full font-medium text-muted-foreground hover:bg-muted/70 hover:text-foreground"
-              >
-                <Bookmark className="size-4" />
-                Save
-              </Button>
+              <SaveButton postId={post.id} initialIsSaved={!!post.isSaved} />
 
               <Button
                 variant="ghost"
@@ -198,10 +191,16 @@ export function PostDetail({ post }: PostDetailProps) {
         <h2 className="mb-6 text-lg font-semibold tracking-tight text-foreground">
           Comments ({post.commentCount})
         </h2>
-        
+
         <CommentForm postId={post.id} />
-        
-        <Suspense fallback={<div className="mt-8 text-center text-sm text-muted-foreground">Loading comments...</div>}>
+
+        <Suspense
+          fallback={
+            <div className="mt-8 text-center text-sm text-muted-foreground">
+              Loading comments...
+            </div>
+          }
+        >
           <CommentsSection postId={post.id} />
         </Suspense>
       </div>
