@@ -6,24 +6,42 @@ export interface Community {
 }
 
 import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
 import { Globe } from "lucide-react"
 
+function communityHue(name: string): number {
+  let hash = 0
+  for (let i = 0; i < name.length; i++) {
+    hash = (hash * 31 + name.charCodeAt(i)) >>> 0
+  }
+  return hash % 360
+}
+
 export function CommunityCard({ community }: { community: Community }) {
+  const hue = communityHue(community.name)
+
   return (
-    <Card className="flex items-center justify-between p-3 border-none shadow-none bg-transparent hover:bg-muted/50 transition-colors rounded-lg group">
-      <div className="flex items-center gap-3">
-        <div className="flex items-center justify-center h-10 w-10 rounded-full bg-primary/10 text-primary">
-          <Globe className="h-5 w-5" />
-        </div>
-        <div className="flex flex-col">
-          <span className="font-semibold text-sm group-hover:text-primary transition-colors">{community.name}</span>
+    <div className="group flex items-center justify-between gap-2 rounded-xl p-2.5 transition-colors hover:bg-muted/50">
+      <div className="flex min-w-0 items-center gap-3">
+        <span
+          className="grid size-10 shrink-0 place-items-center rounded-full text-white shadow-sm transition-transform group-hover:scale-105"
+          style={{ backgroundColor: `hsl(${hue} 72% 50%)` }}
+        >
+          <Globe className="size-5" />
+        </span>
+        <div className="flex min-w-0 flex-col">
+          <span className="truncate text-sm font-semibold leading-tight text-foreground transition-colors group-hover:text-primary">
+            {community.name}
+          </span>
           <span className="text-xs text-muted-foreground">{community.memberCount} members</span>
         </div>
       </div>
-      <Button variant="outline" size="sm" className="rounded-full px-4 font-semibold hover:bg-primary hover:text-primary-foreground transition-colors">
+      <Button
+        variant="outline"
+        size="sm"
+        className="shrink-0 rounded-full px-3.5 font-semibold transition-colors hover:bg-primary hover:text-primary-foreground"
+      >
         Join
       </Button>
-    </Card>
+    </div>
   )
 }

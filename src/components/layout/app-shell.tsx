@@ -9,20 +9,20 @@ interface AppShellProps {
 
 export function AppShell({ children }: AppShellProps) {
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="flex min-h-screen flex-col bg-background">
       <Navbar />
-      <div className="flex-1 w-full max-w-[1920px] mx-auto grid grid-cols-1 md:grid-cols-[auto_1fr] lg:grid-cols-[240px_1fr] xl:grid-cols-[240px_1fr_300px] gap-6 px-4 md:px-6 lg:px-8 pt-6">
-        <aside className="hidden md:block lg:w-[240px]">
+      <div className="grid w-full flex-1 grid-cols-1 gap-5 pl-2 pr-4 pb-16 pt-5 md:grid-cols-[220px_minmax(0,1fr)] md:pl-2 md:pr-5 md:pt-6 lg:grid-cols-[235px_minmax(0,1fr)] lg:gap-6 lg:pl-3 lg:pr-6 xl:grid-cols-[235px_minmax(0,1fr)_320px] xl:gap-7 xl:pl-4 xl:pr-7 2xl:pl-4 2xl:pr-8">
+        <aside className="hidden w-[220px] md:block lg:w-[235px]">
           <div className="sticky top-[88px]">
             <LeftSidebar />
           </div>
         </aside>
-        
-        <main className="w-full min-w-0 pb-16">
+
+        <main className="min-w-0 w-full">
           {children}
         </main>
-        
-        <aside className="hidden xl:block w-[300px]">
+
+        <aside className="hidden w-[320px] xl:block">
           <div className="sticky top-[88px]">
             <RightSidebar />
           </div>

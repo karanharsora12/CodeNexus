@@ -1,12 +1,53 @@
-import { CommunityCard } from "@/components/communities/community-card";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import type { LucideIcon } from "lucide-react";
 import { TrendingUp, MessageCircle, ShieldCheck } from "lucide-react";
+import { CommunityCard } from "@/components/communities/community-card";
 import { db } from "@/lib/db";
 import { communities, posts } from "@/lib/db/schema";
 import { desc } from "drizzle-orm";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
 
 import { formatMemberCount } from "@/lib/helper";
+
+function SideSection({
+  icon: Icon,
+  title,
+  children,
+  tinted = false,
+}: {
+  icon: LucideIcon;
+  title: string;
+  children: React.ReactNode;
+  tinted?: boolean;
+}) {
+  return (
+    <section
+      className={cn(
+        "overflow-hidden rounded-2xl border bg-card shadow-sm",
+        tinted ? "border-primary/25 bg-primary/5" : "border-border/70"
+      )}
+    >
+      <header
+        className={cn(
+          "flex items-center gap-2 border-b px-4 py-3",
+          tinted ? "border-primary/20" : "border-border/50 bg-muted/20"
+        )}
+      >
+        <span
+          className={cn(
+            "grid size-7 shrink-0 place-items-center rounded-lg",
+            tinted ? "bg-primary/15 text-primary" : "bg-primary/10 text-primary"
+          )}
+        >
+          <Icon className="size-4" />
+        </span>
+        <h3 className="text-[13px] font-bold uppercase tracking-wider text-foreground">{title}</h3>
+      </header>
+      <div className="p-2.5">{children}</div>
+    </section>
+  );
+}
+
 export async function RightSidebar() {
   const dbCommunities = await db
     .select()
@@ -30,72 +71,48 @@ export async function RightSidebar() {
   const trendingDiscussions = topPosts.map((p) => p.title);
 
   return (
-    <div className="h-[calc(100vh-88px)] pr-4 pb-16 overflow-y-auto">
-      <div className="space-y-6">
+    <div className="h-[calc(100vh-88px)] pr-1 pb-16 overflow-y-auto">
+      <div className="space-y-5">
         {/* Trending Discussions */}
-        <Card className="bg-card/50 backdrop-blur border-border/50 shadow-sm">
-          <CardHeader className="pb-3 px-4 pt-4">
-            <CardTitle className="text-sm font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-              <TrendingUp className="h-4 w-4" />
-              Trending Discussions
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="px-2 pb-2">
-            <div className="flex flex-col gap-1">
-              {trendingDiscussions.map((discussion, idx) => (
-                <Link
-                  href={`/post/${discussion.toLowerCase().replace(/\s+/g, "-")}`}
-                  key={idx}
-                  className="flex items-start gap-3 p-2 rounded-md hover:bg-muted/50 cursor-pointer transition-colors group"
-                >
-                  <span className="text-muted-foreground font-mono text-xs mt-0.5">
-                    {idx + 1}
-                  </span>
-                  <p className="text-sm font-medium leading-snug group-hover:text-primary transition-colors">
-                    {discussion}
-                  </p>
-                </Link>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+        <SideSection icon={TrendingUp} title="Trending Discussions">
+          <div className="flex flex-col gap-0.5">
+            {trendingDiscussions.map((discussion, idx) => (
+              <Link
+                href={`/post/${discussion.toLowerCase().replace(/\s+/g, "-")}`}
+                key={idx}
+                className="group flex items-start gap-3 rounded-xl p-2.5 transition-colors hover:bg-muted/50"
+              >
+                <span className="mt-px w-4 shrink-0 pt-0.5 text-right font-mono text-xs font-semibold text-muted-foreground/60 transition-colors group-hover:text-primary">
+                  {idx + 1}
+                </span>
+                <p className="line-clamp-2 text-sm font-medium leading-snug text-foreground/90 transition-colors group-hover:text-primary">
+                  {discussion}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </SideSection>
 
         {/* Popular Communities */}
-        <Card className="bg-card/50 backdrop-blur border-border/50 shadow-sm">
-          <CardHeader className="pb-3 px-4 pt-4">
-            <CardTitle className="text-sm font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-              <MessageCircle className="h-4 w-4" />
-              Popular Communities
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="px-2 pb-2">
-            <div className="flex flex-col gap-1">
-              {formattedCommunities.map((community) => (
-                <CommunityCard key={community.id} community={community} />
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+        <SideSection icon={MessageCircle} title="Popular Communities">
+          <div className="flex flex-col gap-0.5">
+            {formattedCommunities.map((community) => (
+              <CommunityCard key={community.id} community={community} />
+            ))}
+          </div>
+        </SideSection>
 
         {/* Community Guidelines */}
-        <Card className="bg-primary/5 border-primary/20 shadow-sm">
-          <CardHeader className="pb-2 px-4 pt-4">
-            <CardTitle className="text-sm font-bold flex items-center gap-2 text-primary">
-              <ShieldCheck className="h-4 w-4" />
-              Community Guidelines
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="px-4 pb-4">
-            <ul className="text-xs text-muted-foreground space-y-2 list-disc pl-4">
-              <li>Be respectful and constructive</li>
-              <li>Share knowledge openly</li>
-              <li>No spam or self-promotion</li>
-              <li>Keep discussions strictly relevant</li>
-            </ul>
-          </CardContent>
-        </Card>
+        <SideSection icon={ShieldCheck} title="Community Guidelines" tinted>
+          <ul className="space-y-2 pl-4 text-xs text-muted-foreground list-disc">
+            <li>Be respectful and constructive</li>
+            <li>Share knowledge openly</li>
+            <li>No spam or self-promotion</li>
+            <li>Keep discussions strictly relevant</li>
+          </ul>
+        </SideSection>
 
-        <div className="text-xs text-muted-foreground/60 px-2 flex flex-wrap gap-x-3 gap-y-1">
+        <div className="px-3 text-xs text-muted-foreground/60 flex flex-wrap gap-x-3 gap-y-1">
           <Link href="/about" className="hover:underline">
             About
           </Link>
@@ -108,7 +125,7 @@ export async function RightSidebar() {
           <Link href="/privacy" className="hover:underline">
             Privacy
           </Link>
-          <span className="w-full mt-1">© 2026 DevNexus</span>
+          <span className="mt-1 w-full">© 2026 DevNexus</span>
         </div>
       </div>
     </div>

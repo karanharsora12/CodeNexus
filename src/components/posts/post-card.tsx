@@ -1,3 +1,10 @@
+import Link from "next/link"
+import type { LucideIcon } from "lucide-react"
+import { ArrowDown, ArrowUp, Bookmark, MessageCircle, MoreHorizontal, Share2 } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
+
 export interface Post {
   id: string;
   community: string;
@@ -10,94 +17,167 @@ export interface Post {
   upvotes: number;
 }
 
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { ChevronUp, ChevronDown, MessageSquare, Share2, Bookmark, MoreHorizontal } from "lucide-react"
+function communityHue(name: string): number {
+  let hash = 0
+  for (let i = 0; i < name.length; i++) {
+    hash = (hash * 31 + name.charCodeAt(i)) >>> 0
+  }
+  return hash % 360
+}
+
+function formatCount(value: number): string {
+  if (value >= 1000) return `${(value / 1000).toFixed(1).replace(/\.0$/, "")}k`
+  return String(value)
+}
+
+function VoteButton({
+  direction,
+  className,
+}: {
+  direction: "up" | "down"
+  className?: string
+}) {
+  const Icon = direction === "up" ? ArrowUp : ArrowDown
+  return (
+    <button
+      aria-label={direction === "up" ? "Upvote" : "Downvote"}
+      className={cn(
+        "grid size-7 shrink-0 cursor-pointer place-items-center rounded-full text-muted-foreground/70 transition-colors hover:bg-accent hover:text-foreground",
+        className
+      )}
+    >
+      <Icon className="size-4" strokeWidth={2.5} />
+    </button>
+  )
+}
+
+function FeedAction({
+  icon: Icon,
+  children,
+  className,
+}: {
+  icon: LucideIcon
+  children: React.ReactNode
+  className?: string
+}) {
+  return (
+    <button
+      className={cn(
+        "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground",
+        className
+      )}
+    >
+      <Icon className="size-4 shrink-0" />
+      <span className="truncate">{children}</span>
+    </button>
+  )
+}
 
 export function PostCard({ post }: { post: Post }) {
+  const hue = communityHue(post.community)
+  const formattedVotes = formatCount(post.upvotes)
+  const communityHref = `/community/${post.community}`
+  const postHref = `/post/${post.id}`
+
   return (
-    <Card className="overflow-hidden border-border/40 hover:border-border transition-colors bg-card/60 backdrop-blur-sm group shadow-sm hover:shadow-md">
-      <div className="flex flex-col sm:flex-row">
-        
-        {/* Voting Column - Left on Desktop, Top on Mobile (we'll keep it left but adjust for mobile if needed, usually Reddit puts it left. For mobile, it's often at the bottom or left. Let's do left for sm+, and flex-row on mobile bottom) */}
-        <div className="hidden sm:flex flex-col items-center p-3 bg-muted/20 border-r border-border/10 w-14 shrink-0">
-          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full hover:bg-orange-500/10 hover:text-orange-500">
-            <ChevronUp className="h-5 w-5" />
-          </Button>
-          <span className="text-sm font-bold my-1">{post.upvotes}</span>
-          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full hover:bg-blue-500/10 hover:text-blue-500">
-            <ChevronDown className="h-5 w-5" />
+    <article className="group relative flex overflow-hidden rounded-2xl border border-border/70 bg-card shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10">
+      {/* Vote rail — sm and up */}
+      <div className="hidden w-12 shrink-0 flex-col items-center gap-0.5 border-r border-border/60 bg-muted/20 py-3.5 sm:flex">
+        <VoteButton direction="up" />
+        <span className="my-0.5 text-xs font-bold tabular-nums text-foreground">{formattedVotes}</span>
+        <VoteButton direction="down" />
+      </div>
+
+      {/* Body */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Meta row */}
+        <div className="flex items-center gap-2 px-4 pt-3.5 text-xs text-muted-foreground sm:pt-4">
+          <span className="flex min-w-0 items-center gap-1.5">
+            <span
+              aria-hidden
+              className="grid size-5 shrink-0 place-items-center rounded-full text-[9px] font-bold uppercase text-white ring-2 ring-foreground/10"
+              style={{ backgroundColor: `hsl(${hue} 72% 50%)` }}
+            >
+              {post.community.charAt(0)}
+            </span>
+            <Link
+              href={communityHref}
+              className="shrink-0 truncate font-semibold text-foreground/85 transition-colors hover:text-primary"
+            >
+              r/{post.community}
+            </Link>
+          </span>
+
+          <span className="shrink-0 text-border/70" aria-hidden>•</span>
+
+          <span className="hidden min-[440px]:inline">
+            by{" "}
+            <Link href="/profile" className="transition-colors hover:text-foreground hover:underline">
+              {post.author}
+            </Link>
+          </span>
+
+          <span className="hidden shrink-0 text-border/70 sm:inline" aria-hidden>•</span>
+          <span className="hidden shrink-0 sm:inline">{post.timeAgo}</span>
+
+          {/* Compact votes — mobile only */}
+          <div className="ml-auto flex shrink-0 items-center gap-0.5 rounded-full border border-border/50 bg-muted/40 py-0.5 pl-1 pr-2 sm:hidden">
+            <VoteButton direction="up" className="size-6 hover:bg-card" />
+            <span className="text-[11px] font-bold tabular-nums">{formattedVotes}</span>
+            <VoteButton direction="down" className="size-6 hover:bg-card" />
+          </div>
+
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="More options"
+            className="-mr-1 shrink-0 rounded-full text-muted-foreground/80 hover:bg-muted/70 hover:text-foreground"
+          >
+            <MoreHorizontal className="size-4" />
           </Button>
         </div>
 
-        {/* Content Area */}
-        <div className="flex-1 min-w-0">
-          <CardHeader className="p-4 pb-2 flex flex-row items-start justify-between space-y-0 gap-4">
-            <div className="flex flex-col gap-1.5 min-w-0">
-              <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
-                <span className="font-semibold text-foreground hover:underline cursor-pointer">{post.community}</span>
-                <span>•</span>
-                <span>Posted by <span className="hover:underline cursor-pointer">{post.author}</span></span>
-                <span>•</span>
-                <span>{post.timeAgo}</span>
-              </div>
-              <h3 className="text-lg font-semibold leading-tight text-card-foreground group-hover:text-primary transition-colors">
-                {post.title}
-              </h3>
-            </div>
-            
-            <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 text-muted-foreground">
-              <MoreHorizontal className="h-4 w-4" />
-            </Button>
-          </CardHeader>
-          
-          <CardContent className="p-4 pt-1 pb-3">
-            <p className="text-sm text-muted-foreground line-clamp-3 leading-relaxed">
-              {post.excerpt}
-            </p>
-            <div className="flex flex-wrap gap-2 mt-3">
-              {post.tags.map(tag => (
-                <Badge key={tag} variant="secondary" className="font-normal text-xs bg-muted/50 hover:bg-muted">
-                  {tag}
-                </Badge>
+        {/* Title */}
+        <Link href={postHref} className="block px-4 pt-2">
+          <h2 className="text-[17px] font-semibold leading-snug tracking-tight text-foreground transition-colors sm:text-lg group-hover:text-primary">
+            {post.title}
+          </h2>
+        </Link>
+
+        {/* Excerpt + tags */}
+        <div className="flex flex-col px-4 pb-4 pt-2">
+          <p className="text-sm leading-relaxed text-muted-foreground line-clamp-3">{post.excerpt}</p>
+
+          {post.tags.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {post.tags.map((tag) => (
+                <Link key={tag} href={`/category/${tag.toLowerCase()}`}>
+                  <Badge
+                    variant="secondary"
+                    className="rounded-md bg-muted/50 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  >
+                    {tag}
+                  </Badge>
+                </Link>
               ))}
             </div>
-          </CardContent>
-          
-          <CardFooter className="p-2 px-4 flex items-center justify-between sm:justify-start gap-1 sm:gap-4 border-t border-border/10 bg-muted/10">
-            {/* Mobile voting controls */}
-            <div className="flex items-center sm:hidden bg-muted/30 rounded-full">
-              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
-                <ChevronUp className="h-4 w-4" />
-              </Button>
-              <span className="text-xs font-bold px-1">{post.upvotes}</span>
-              <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
-                <ChevronDown className="h-4 w-4" />
-              </Button>
-            </div>
+          )}
+        </div>
 
-            <Button variant="ghost" size="sm" className="h-8 gap-2 text-muted-foreground hover:bg-muted/50 rounded-full">
-              <MessageSquare className="h-4 w-4" />
-              <span className="text-xs sm:text-sm">{post.commentCount} <span className="hidden sm:inline">Comments</span></span>
-            </Button>
-            
-            <Button variant="ghost" size="sm" className="h-8 gap-2 text-muted-foreground hover:bg-muted/50 rounded-full hidden sm:flex">
-              <Share2 className="h-4 w-4" />
-              <span className="text-xs sm:text-sm">Share</span>
-            </Button>
-            
-            <Button variant="ghost" size="sm" className="h-8 gap-2 text-muted-foreground hover:bg-muted/50 rounded-full">
-              <Bookmark className="h-4 w-4" />
-              <span className="text-xs sm:text-sm">Save</span>
-            </Button>
-            
-            <Button variant="ghost" size="icon" className="h-8 w-8 sm:hidden text-muted-foreground rounded-full">
-              <Share2 className="h-4 w-4" />
-            </Button>
-          </CardFooter>
+        {/* Action bar */}
+        <div className="mt-auto flex items-center gap-0.5 border-t border-border/60 bg-muted/30 px-2 py-1.5">
+          <FeedAction icon={MessageCircle}>
+            {post.commentCount}
+            <span className="ml-0.5 hidden lg:inline">Comments</span>
+          </FeedAction>
+          <FeedAction icon={Share2}>
+            <span className="hidden lg:inline">Share</span>
+          </FeedAction>
+          <FeedAction icon={Bookmark}>
+            <span className="hidden lg:inline">Save</span>
+          </FeedAction>
         </div>
       </div>
-    </Card>
+    </article>
   )
 }
