@@ -1,0 +1,51 @@
+import {
+  pgTable,
+  uuid,
+  text,
+  integer,
+  timestamp,
+  varchar,
+} from "drizzle-orm/pg-core";
+
+export const users = pgTable("users", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  name: text("name"),
+  email: text("email").notNull().unique(),
+  image: text("image"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const categories = pgTable("categories", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  name: varchar("name", { length: 255 }).notNull(),
+  icon: varchar("icon", { length: 255 }).notNull(),
+  order: integer("order").default(0).notNull(),
+});
+
+export const communities = pgTable("communities", {
+  id: varchar("id", { length: 255 }).primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  memberCount: integer("member_count").notNull(),
+  icon: text("icon"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const posts = pgTable("posts", {
+  id: varchar("id", { length: 255 }).primaryKey(),
+  communityId: varchar("community_id", { length: 255 })
+    .notNull()
+    .references(() => communities.id, { onDelete: "cascade" }),
+  authorId: text("author_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  excerpt: text("excerpt").notNull(),
+  commentCount: integer("comment_count").default(0).notNull(),
+  upvotes: integer("upvotes").default(0).notNull(),
+  tags: text("tags").array(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
