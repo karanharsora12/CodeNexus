@@ -23,7 +23,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { formatTimeAgo } from "@/lib/helper";
+import { formatTimeAgo, getCommunityColor } from "@/lib/helper";
 import { CommentForm } from "./comment-form";
 import { SaveButton } from "./save-button";
 import { ShareButton } from "./share-button";
@@ -48,14 +48,6 @@ interface PostDetailProps {
   children?: React.ReactNode;
 }
 
-function communityHue(name: string): number {
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
-  }
-  return hash % 360;
-}
-
 function formatCount(value: number): string {
   if (value >= 1000) return `${(value / 1000).toFixed(1).replace(/\.0$/, "")}k`;
   return String(value);
@@ -72,8 +64,8 @@ function VoteButton({ direction, active, onClick, disabled }: { direction: "up" 
         "grid size-8 shrink-0 cursor-pointer place-items-center rounded-full transition-colors",
         active
           ? direction === "up"
-            ? "bg-primary/15 text-primary"
-            : "bg-destructive/15 text-destructive"
+            ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+            : "bg-rose-500/15 text-rose-600 dark:text-rose-400"
           : "text-muted-foreground/70 hover:bg-accent hover:text-foreground",
         disabled && "opacity-50 cursor-not-allowed"
       )}
@@ -141,7 +133,7 @@ export function PostDetail({ post, children }: PostDetailProps) {
     } catch {}
   };
 
-  const hue = communityHue(post.community);
+  const color = getCommunityColor(post.community);
   const formattedVotes = formatCount(votes);
   const timeAgo = formatTimeAgo(post.createdAt);
 
@@ -153,7 +145,7 @@ export function PostDetail({ post, children }: PostDetailProps) {
           {/* Vote rail — desktop */}
           <div className="hidden w-14 shrink-0 flex-col items-center gap-1 border-r border-border/60 bg-muted/20 py-4 sm:flex">
             <VoteButton direction="up" active={userVote === "up"} onClick={() => handleVote("up")} disabled={isPending} />
-            <span className={cn("my-1 text-sm font-bold tabular-nums", userVote === "up" ? "text-primary" : userVote === "down" ? "text-destructive" : "text-foreground")}>
+            <span className={cn("my-1 text-sm font-bold tabular-nums", userVote === "up" ? "text-emerald-600 dark:text-emerald-400" : userVote === "down" ? "text-rose-600 dark:text-rose-400" : "text-foreground")}>
               {formattedVotes}
             </span>
             <VoteButton direction="down" active={userVote === "down"} onClick={() => handleVote("down")} disabled={isPending} />
@@ -165,8 +157,8 @@ export function PostDetail({ post, children }: PostDetailProps) {
               <span className="flex items-center gap-1.5">
                 <span
                   aria-hidden
-                  className="grid size-6 shrink-0 place-items-center rounded-full text-[10px] font-bold uppercase text-white ring-2 ring-foreground/10"
-                  style={{ backgroundColor: `hsl(${hue} 72% 50%)` }}
+                  className="grid size-6 shrink-0 place-items-center rounded-full text-[10px] font-bold uppercase ring-2 ring-foreground/10"
+                  style={{ backgroundColor: color.bg, color: color.text }}
                 >
                   {post.community.charAt(0)}
                 </span>

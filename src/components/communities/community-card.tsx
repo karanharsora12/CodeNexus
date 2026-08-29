@@ -16,19 +16,12 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Loader2 } from "lucide-react";
 import { toggleJoinCommunity } from "@/lib/actions/communities";
 import { cn } from "@/lib/utils";
-
-function communityHue(name: string): number {
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
-  }
-  return hash % 360;
-}
+import { getCommunityColor } from "@/lib/helper";
 
 export function CommunityCard({ community }: { community: Community }) {
   const [isJoined, setIsJoined] = React.useState(!!community.isJoined);
   const [isPending, setIsPending] = React.useState(false);
-  const hue = communityHue(community.name);
+  const color = getCommunityColor(community.name);
 
   const formattedMembers =
     typeof community.memberCount === "number"
@@ -61,8 +54,8 @@ export function CommunityCard({ community }: { community: Community }) {
       <Avatar className="size-10 shrink-0">
         <AvatarImage src={community.icon || undefined} />
         <AvatarFallback
-          className="text-xs font-bold text-white"
-          style={{ backgroundColor: `hsl(${hue} 72% 50%)` }}
+          className="text-xs font-bold"
+          style={{ backgroundColor: color.bg, color: color.text }}
         >
           {community.name.slice(0, 2).toUpperCase()}
         </AvatarFallback>

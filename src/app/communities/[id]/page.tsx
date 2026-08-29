@@ -8,7 +8,7 @@ import {
 import { eq, desc, and, count } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { getSession } from "@/lib/auth-utils";
-import { formatMemberCount, formatTimeAgo } from "@/lib/helper";
+import { formatMemberCount, formatTimeAgo, getCommunityColor } from "@/lib/helper";
 import { JoinButton } from "./join-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { PostCard } from "@/components/posts/post-card";
@@ -24,14 +24,6 @@ import type { Metadata } from "next";
 
 interface Props {
   params: Promise<{ id: string }>;
-}
-
-function communityHue(name: string): number {
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
-  }
-  return hash % 360;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -63,7 +55,7 @@ export default async function CommunityDetailPage({ params }: Props) {
 
   if (!community) notFound();
 
-  const hue = communityHue(community.name);
+  const color = getCommunityColor(community.name);
 
   // Check if user has joined
   let isJoined = false;
@@ -142,7 +134,7 @@ export default async function CommunityDetailPage({ params }: Props) {
         <div
           className="h-24"
           style={{
-            background: `linear-gradient(135deg, hsl(${hue} 72% 50% / 0.2), hsl(${hue} 72% 50% / 0.05))`,
+            background: `linear-gradient(135deg, ${color.bg}, ${color.bg}88)`,
           }}
         />
 
@@ -152,8 +144,8 @@ export default async function CommunityDetailPage({ params }: Props) {
             <Avatar className="size-16 ring-4 ring-card sm:size-20">
               <AvatarImage src={community.icon || undefined} />
               <AvatarFallback
-                className="text-lg font-bold text-white sm:text-xl"
-                style={{ backgroundColor: `hsl(${hue} 72% 50%)` }}
+                className="text-lg font-bold sm:text-xl"
+                style={{ backgroundColor: color.bg, color: color.text }}
               >
                 {community.name.slice(0, 2).toUpperCase()}
               </AvatarFallback>

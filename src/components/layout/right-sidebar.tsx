@@ -134,7 +134,7 @@ export async function RightSidebar() {
         >
           <div className="divide-y divide-border/40">
             {formattedCommunities.map((community) => {
-              const hue = communityHue(community.name);
+              const color = getCommunityColor(community.name);
               return (
                 <Link
                   key={community.id}
@@ -144,8 +144,8 @@ export async function RightSidebar() {
                   <Avatar className="size-7 shrink-0">
                     <AvatarImage src={community.icon || undefined} />
                     <AvatarFallback
-                      className="text-[9px] font-bold text-white"
-                      style={{ backgroundColor: `hsl(${hue} 72% 50%)` }}
+                      className="text-[9px] font-bold"
+                      style={{ backgroundColor: color.bg, color: color.text }}
                     >
                       {community.name.slice(0, 2).toUpperCase()}
                     </AvatarFallback>

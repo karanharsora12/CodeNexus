@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { toggleSavePost } from "@/lib/actions/posts";
 import { togglePostVote } from "@/lib/actions/vote";
+import { getCommunityColor } from "@/lib/helper";
 
 export interface Post {
   id: string;
@@ -40,14 +41,6 @@ export interface Post {
   upvotes: number;
   isSaved?: boolean;
   userVote?: "up" | "down" | null;
-}
-
-function communityHue(name: string): number {
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
-  }
-  return hash % 360;
 }
 
 function formatCount(value: number): string {
@@ -103,7 +96,7 @@ export function PostCard({ post }: { post: Post }) {
     setIsSaved(!!post.isSaved);
   }, [post.upvotes, post.userVote, post.isSaved]);
 
-  const hue = communityHue(post.community);
+  const color = getCommunityColor(post.community);
   const formattedVotes = formatCount(votes);
   const postHref = `/post/${post.id}`;
 
@@ -200,8 +193,8 @@ export function PostCard({ post }: { post: Post }) {
         <div className="flex items-center gap-2 px-4 pt-3 text-xs text-muted-foreground sm:pt-3.5">
           <span className="flex min-w-0 items-center gap-1.5">
             <span
-              className="grid size-[18px] shrink-0 place-items-center rounded-full text-[8px] font-bold uppercase text-white"
-              style={{ backgroundColor: `hsl(${hue} 72% 50%)` }}
+              className="grid size-[18px] shrink-0 place-items-center rounded-full text-[8px] font-bold uppercase"
+              style={{ backgroundColor: color.bg, color: color.text }}
             >
               {post.community.charAt(0)}
             </span>

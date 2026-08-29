@@ -7,19 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { createPost } from "@/lib/actions/posts";
+import { getCommunityColor } from "@/lib/helper";
 
 interface CommunityOption {
   id: string;
   name: string;
   icon: string | null;
-}
-
-function communityHue(name: string): number {
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
-  }
-  return hash % 360;
 }
 
 export function NewPostForm({
@@ -130,9 +123,10 @@ export function NewPostForm({
                   <Avatar className="size-7">
                     <AvatarImage src={selectedCommunity.icon || undefined} />
                     <AvatarFallback
-                      className="text-[9px] font-bold text-white"
+                      className="text-[9px] font-bold"
                       style={{
-                        backgroundColor: `hsl(${communityHue(selectedCommunity.name)} 72% 50%)`,
+                        backgroundColor: getCommunityColor(selectedCommunity.name).bg,
+                        color: getCommunityColor(selectedCommunity.name).text,
                       }}
                     >
                       {selectedCommunity.name.slice(0, 2).toUpperCase()}
@@ -176,9 +170,10 @@ export function NewPostForm({
                       <Avatar className="size-7">
                         <AvatarImage src={community.icon || undefined} />
                         <AvatarFallback
-                          className="text-[9px] font-bold text-white"
+                          className="text-[9px] font-bold"
                           style={{
-                            backgroundColor: `hsl(${communityHue(community.name)} 72% 50%)`,
+                            backgroundColor: getCommunityColor(community.name).bg,
+                            color: getCommunityColor(community.name).text,
                           }}
                         >
                           {community.name.slice(0, 2).toUpperCase()}
