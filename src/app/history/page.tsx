@@ -1,6 +1,12 @@
 import { getSession } from "@/lib/auth-utils";
 import { History, FileText, Clock } from "lucide-react";
 import { db } from "@/lib/db";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Browsing History",
+};
+
 import {
   posts,
   communities,

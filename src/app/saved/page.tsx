@@ -2,6 +2,11 @@ import { getSession } from "@/lib/auth-utils";
 import { Bookmark, Inbox, Clock } from "lucide-react";
 import { db } from "@/lib/db";
 import { posts, communities, users, savedPosts, postVotes } from "@/lib/db/schema";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Saved Posts",
+};
 import { eq, desc, count } from "drizzle-orm";
 import { PostCard } from "@/components/posts/post-card";
 import { formatTimeAgo } from "@/lib/helper";

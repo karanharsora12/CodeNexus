@@ -1,4 +1,9 @@
 import { getSession } from "@/lib/auth-utils";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "My Profile",
+};
 import {
   User,
   Mail,

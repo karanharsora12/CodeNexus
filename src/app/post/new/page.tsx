@@ -1,4 +1,11 @@
 import { db } from "@/lib/db";
+import { getSession } from "@/lib/auth-utils";
+import { redirect } from "next/navigation";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Create a Post",
+};
 import { communities } from "@/lib/db/schema";
 import { desc } from "drizzle-orm";
 import { NewPostForm } from "./form";

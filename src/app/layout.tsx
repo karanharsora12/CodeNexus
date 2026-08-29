@@ -7,8 +7,23 @@ import { AppShell } from "@/components/layout/app-shell"
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
 
 export const metadata: Metadata = {
-  title: "DevNexus - Where Developers Connect, Learn & Build",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
+  title: {
+    template: "%s | DevNexus",
+    default: "DevNexus - Where Developers Connect",
+  },
   description: "A modern developer community platform.",
+  openGraph: {
+    type: "website",
+    siteName: "DevNexus",
+    title: "DevNexus - Where Developers Connect",
+    description: "A modern developer community platform.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "DevNexus - Where Developers Connect",
+    description: "A modern developer community platform.",
+  },
 }
 
 export default function RootLayout({

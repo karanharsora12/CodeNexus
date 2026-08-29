@@ -12,6 +12,26 @@ interface PostPageProps {
   }>;
 }
 
+import { Metadata } from "next";
+
+export async function generateMetadata(
+  { params }: PostPageProps,
+): Promise<Metadata> {
+  const { id } = await params;
+  const [dbPost] = await db
+    .select({ title: posts.title, excerpt: posts.excerpt })
+    .from(posts)
+    .where(eq(posts.id, id))
+    .limit(1);
+
+  if (!dbPost) return { title: "Post Not Found" };
+
+  return {
+    title: dbPost.title,
+    description: dbPost.excerpt.substring(0, 160),
+  };
+}
+
 export default async function PostPage({ params }: PostPageProps) {
   const { id } = await params;
 

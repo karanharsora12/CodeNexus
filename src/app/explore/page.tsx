@@ -1,6 +1,12 @@
 import { getCommunitiesByCategory } from "@/lib/actions/communities";
 import { CommunityCard } from "@/components/communities/community-card";
-import { Compass } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Compass, TrendingUp, Users } from "lucide-react";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Explore",
+};
 
 export default async function ExplorePage() {
   const result = await getCommunitiesByCategory();

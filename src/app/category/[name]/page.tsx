@@ -3,6 +3,16 @@ import { categories } from "@/lib/db/schema";
 import { ilike } from "drizzle-orm";
 import { PostFeed } from "@/components/posts/post-feed";
 import { notFound } from "next/navigation";
+import { Metadata } from "next";
+
+export async function generateMetadata(
+  { params }: { params: Promise<{ name: string }> }
+): Promise<Metadata> {
+  const { name } = await params;
+  return {
+    title: `Category: ${name.charAt(0).toUpperCase() + name.slice(1)}`,
+  };
+}
 
 export default async function CategoryPage({
   params,
