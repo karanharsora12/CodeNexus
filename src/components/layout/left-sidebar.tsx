@@ -68,11 +68,6 @@ export async function LeftSidebar() {
         {/* Personal */}
         <NavGroup title="Personal">
           <NavItem
-            icon={<User className="size-5 shrink-0" />}
-            label="My Profile"
-            href="/profile"
-          />
-          <NavItem
             icon={<Bookmark className="size-5 shrink-0" />}
             label="Saved"
             href="/saved"

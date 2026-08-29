@@ -74,22 +74,6 @@ export async function Navbar() {
                 <span className="sr-only">Notifications</span>
               </Button>
 
-              <form
-                action={async () => {
-                  "use server";
-                  const { clearSession } = await import("@/lib/auth-utils");
-                  await clearSession();
-                }}
-              >
-                <Button
-                  variant="ghost"
-                  className="hidden sm:flex rounded-full h-8"
-                  type="submit"
-                >
-                  Sign out
-                </Button>
-              </form>
-
               <Avatar className="h-8 w-8 cursor-pointer ring-2 ring-transparent transition-all hover:ring-primary/20">
                 <AvatarImage
                   src={session.image || "https://github.com/shadcn.png"}

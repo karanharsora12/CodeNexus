@@ -129,3 +129,14 @@ export const commentVotes = pgTable("comment_votes", {
 }, (t) => [
   uniqueIndex("comment_votes_user_comment_idx").on(t.userId, t.commentId)
 ]);
+
+export const otps = pgTable("otps", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  email: varchar("email", { length: 255 }).notNull(),
+  code: varchar("code", { length: 10 }).notNull(),
+  type: varchar("type", { length: 50 }).notNull(), // 'login', 'register'
+  expiresAt: timestamp("expires_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});

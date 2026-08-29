@@ -1,16 +1,16 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { users } from "@/lib/db/schema";
-import { eq } from "drizzle-orm";
+import { users, otps } from "@/lib/db/schema";
+import { eq, and, gt } from "drizzle-orm";
 import { createSession } from "@/lib/auth-utils";
 
 export async function POST(req: Request) {
   try {
-    const { email, name } = await req.json();
+    const { email, name, code } = await req.json();
 
-    if (!email || !name) {
+    if (!email || !name || !code) {
       return NextResponse.json(
-        { error: "Email and name are required" },
+        { error: "Email, name, and OTP code are required" },
         { status: 400 },
       );
     }
@@ -23,10 +23,34 @@ export async function POST(req: Request) {
 
     if (existingUser.length > 0) {
       return NextResponse.json(
-        { error: "An account with this email already exists" },
+        { error: "Email already exists" },
+        { status: 409 },
+      );
+    }
+
+    // Verify OTP
+    const validOtp = await db
+      .select()
+      .from(otps)
+      .where(
+        and(
+          eq(otps.email, email),
+          eq(otps.code, code),
+          eq(otps.type, "register"),
+          gt(otps.expiresAt, new Date())
+        )
+      )
+      .limit(1);
+
+    if (validOtp.length === 0) {
+      return NextResponse.json(
+        { error: "Invalid or expired OTP" },
         { status: 400 },
       );
     }
+
+    // Optionally delete the OTP so it can't be reused
+    await db.delete(otps).where(eq(otps.id, validOtp[0].id));
 
     const [newUser] = await db
       .insert(users)
