@@ -330,10 +330,8 @@ export function PostCard({ post }: { post: Post }) {
 
           {/* More */}
           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button className="ml-auto grid size-8 place-items-center rounded-lg text-muted-foreground/60 transition-colors hover:bg-muted/70 hover:text-foreground">
-                <MoreHorizontal className="size-4" />
-              </button>
+            <DropdownMenuTrigger className="ml-auto grid size-8 place-items-center rounded-lg text-muted-foreground/60 transition-colors hover:bg-muted/70 hover:text-foreground">
+              <MoreHorizontal className="size-4" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-[160px]">
               <DropdownMenuItem onClick={handleShare}>

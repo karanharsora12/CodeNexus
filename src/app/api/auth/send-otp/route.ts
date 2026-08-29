@@ -69,7 +69,7 @@ export async function POST(req: Request) {
     }
 
     const { error } = await resend.emails.send({
-      from: "CodeNexus <onboarding@resend.dev>",
+      from: "CodeNexus <noreply@codenexus.com>",
       to: email,
       subject:
         type === "register" ? "Welcome to CodeNexus!" : "Sign in to CodeNexus",

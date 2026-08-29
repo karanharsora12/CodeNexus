@@ -9,7 +9,17 @@ import {
   MessageCircle,
   MoreHorizontal,
   Share2,
+  Flag,
+  EyeOff,
+  Link as LinkIcon,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -123,6 +133,14 @@ export function PostDetail({ post, children }: PostDetailProps) {
     });
   };
 
+  const handleShare = async () => {
+    try {
+      await navigator.clipboard.writeText(
+        `${window.location.origin}/post/${post.id}`
+      );
+    } catch {}
+  };
+
   const hue = communityHue(post.community);
   const formattedVotes = formatCount(votes);
   const timeAgo = formatTimeAgo(post.createdAt);
@@ -233,13 +251,26 @@ export function PostDetail({ post, children }: PostDetailProps) {
 
               <SaveButton postId={post.id} initialIsSaved={!!post.isSaved} />
 
-              <Button
-                variant="ghost"
-                size="icon"
-                className="ml-auto shrink-0 rounded-full text-muted-foreground hover:bg-muted/70 hover:text-foreground"
-              >
-                <MoreHorizontal className="size-5" />
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger className="ml-auto flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground">
+                  <MoreHorizontal className="size-5" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-[160px]">
+                  <DropdownMenuItem onClick={handleShare}>
+                    <LinkIcon className="mr-2 size-4" />
+                    Copy Link
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem>
+                    <EyeOff className="mr-2 size-4" />
+                    Hide Post
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="text-destructive focus:text-destructive">
+                    <Flag className="mr-2 size-4" />
+                    Report
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         </div>
