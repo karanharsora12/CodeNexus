@@ -68,7 +68,16 @@ export async function Navbar() {
         <SearchBar />
 
         {/* Right Actions */}
-        <div className="flex items-center gap-2 ml-2">
+        <div className="flex items-center gap-2 ml-auto md:ml-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            render={<Link href="/search" />}
+            className="md:hidden shrink-0 text-muted-foreground"
+          >
+            <Search className="size-5" />
+            <span className="sr-only">Search</span>
+          </Button>
           <ThemeToggle />
 
           {session ? (

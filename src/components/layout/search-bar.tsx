@@ -19,7 +19,7 @@ export function SearchBar() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mx-3 flex-1 sm:mx-5 sm:max-w-xl md:mx-auto md:max-w-md lg:max-w-lg"
+      className="mx-3 hidden flex-1 sm:max-w-xl md:mx-auto md:block md:max-w-md lg:max-w-lg"
     >
       <div className="relative">
         <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
