@@ -13,7 +13,7 @@ export function AppShell({ children }: AppShellProps) {
       <Navbar />
       <div className="mx-auto grid w-full max-w-[1920px] flex-1 grid-cols-1 gap-5 md:grid-cols-[220px_minmax(0,1fr)] lg:grid-cols-[235px_minmax(0,1fr)] lg:gap-6 xl:grid-cols-[235px_minmax(0,1fr)_320px] xl:gap-7">
         <aside className="hidden w-[220px] shrink-0 md:block lg:w-[280px]">
-          <div className="sticky top-16 h-[calc(100vh-4rem)]">
+          <div className="sticky top-14 h-[calc(100vh-3.5rem)]">
             <LeftSidebar />
           </div>
         </aside>

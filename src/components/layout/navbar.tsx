@@ -1,7 +1,19 @@
-import * as React from "react";
-import { Code2, Search, Bell, MessageSquare, Plus } from "lucide-react";
+import {
+  Code2,
+  Search,
+  Bell,
+  Plus,
+  Home,
+  TrendingUp,
+  Compass,
+  User,
+  Settings,
+  LogOut,
+  History,
+  ChevronDown,
+  Bookmark,
+} from "lucide-react";
 import Link from "next/link";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ThemeToggle } from "../theme-toggle";
@@ -9,57 +21,71 @@ import { MobileNavigation } from "./mobile-navigation";
 import { LeftSidebar } from "./left-sidebar";
 import { getSession } from "@/lib/auth-utils";
 import { AuthModal } from "@/components/auth/auth-modal";
-import { GlobalSearch } from "@/components/shared/global-search";
+import { UserMenu } from "./user-menu";
+import { SearchBar } from "./search-bar";
 
 export async function Navbar() {
   const session = await getSession();
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="flex h-16 items-center px-4 md:px-6 lg:px-8 max-w-[1920px] mx-auto w-full gap-4">
+    <header className="sticky top-0 z-50 h-14 border-b border-border/60 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="mx-auto flex h-full w-full max-w-[1920px] items-center gap-3 px-4 md:px-5 lg:px-6">
+        {/* Mobile Menu */}
         <MobileNavigation>
           <LeftSidebar />
         </MobileNavigation>
 
-        <div className="flex items-center gap-2 font-bold text-xl text-primary md:w-[240px] md:shrink-0 hidden md:flex">
-          <Code2 className="h-7 w-7" />
-          <span className="tracking-tight">DevNexus</span>
-        </div>
+        {/* Logo */}
+        <Link href="/" className="flex items-center gap-2.5 shrink-0 mr-2">
+          <span className="hidden text-xl font-bold tracking-tight text-foreground sm:block">
+            DevNexus
+          </span>
+        </Link>
 
-        <div className="flex-1 flex items-center justify-center max-w-2xl mx-auto hidden md:flex">
-          <GlobalSearch />
-        </div>
+        {/* Desktop Nav Links */}
+        <nav className="hidden items-center gap-1 ml-1 md:flex">
+          <Link
+            href="/"
+            className="rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+          >
+            Home
+          </Link>
+          <Link
+            href="/popular"
+            className="rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+          >
+            Popular
+          </Link>
+          <Link
+            href="/explore"
+            className="rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+          >
+            Explore
+          </Link>
+        </nav>
 
-        <div className="flex items-center justify-end gap-2 flex-1 md:flex-none md:w-[300px]">
-          <Button variant="ghost" size="icon" className="md:hidden">
-            <Search className="h-5 w-5" />
-            <span className="sr-only">Search</span>
-          </Button>
+        {/* Search */}
+        <SearchBar />
 
+        {/* Right Actions */}
+        <div className="flex items-center gap-2 ml-2">
           <ThemeToggle />
 
           {session ? (
             <>
+              {/* Create */}
               <Button
                 variant="default"
-                className="hidden md:flex gap-2 rounded-full"
+                size="sm"
+                className="hidden gap-1.5 rounded-full px-4 py-2 h-9 md:flex"
                 render={<Link href="/post/new" />}
-                nativeButton={false}
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="size-4" />
                 <span>Create</span>
               </Button>
 
-              <Avatar className="h-8 w-8 cursor-pointer ring-2 ring-transparent transition-all hover:ring-primary/20">
-                <AvatarImage
-                  src={session.image || "https://github.com/shadcn.png"}
-                  alt="User"
-                />
-                <AvatarFallback>
-                  {session.name?.[0]?.toUpperCase() ||
-                    session.email[0].toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
+              {/* User Menu */}
+              <UserMenu user={session} />
             </>
           ) : (
             <AuthModal />
