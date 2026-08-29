@@ -13,6 +13,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { db } from "@/lib/db";
 import { posts, savedPosts, communities } from "@/lib/db/schema";
 import { eq, count } from "drizzle-orm";
+import { EditProfileModal } from "@/components/profile/edit-profile-modal";
 
 export default async function ProfilePage() {
   const user = await getSession();
@@ -74,10 +75,7 @@ export default async function ProfilePage() {
                 <span>{user.email}</span>
               </div>
             </div>
-            <Button variant="outline" size="sm" className="gap-2">
-              <Settings className="size-4" />
-              Edit Profile
-            </Button>
+            <EditProfileModal user={user as any} />
           </div>
 
           {/* Stats */}

@@ -46,6 +46,18 @@ export async function getSession() {
   }
 }
 
+export async function updateSession(updates: { name?: string; image?: string }) {
+  const session = await getSession();
+  if (!session) return;
+  
+  await createSession(
+    session.id,
+    session.email,
+    updates.name !== undefined ? updates.name : session.name,
+    updates.image !== undefined ? updates.image : session.image
+  );
+}
+
 export async function clearSession() {
   const cookieStore = await cookies();
   cookieStore.set("session", "", {
