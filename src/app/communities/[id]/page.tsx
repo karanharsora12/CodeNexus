@@ -147,12 +147,12 @@ export default async function CommunityDetailPage({ params }: Props) {
         />
 
         {/* Info */}
-        <div className="relative px-6 pb-6">
-          <div className="-mt-10 mb-4">
-            <Avatar className="size-20 ring-4 ring-card">
+        <div className="relative px-4 pb-4 sm:px-6 sm:pb-6">
+          <div className="-mt-8 mb-3 sm:-mt-10 sm:mb-4">
+            <Avatar className="size-16 ring-4 ring-card sm:size-20">
               <AvatarImage src={community.icon || undefined} />
               <AvatarFallback
-                className="text-xl font-bold text-white"
+                className="text-lg font-bold text-white sm:text-xl"
                 style={{ backgroundColor: `hsl(${hue} 72% 50%)` }}
               >
                 {community.name.slice(0, 2).toUpperCase()}
@@ -160,9 +160,9 @@ export default async function CommunityDetailPage({ params }: Props) {
             </Avatar>
           </div>
 
-          <div className="flex items-start justify-between gap-4">
+          <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
-              <h1 className="text-2xl font-bold tracking-tight text-foreground">
+              <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
                 {community.name}
               </h1>
               {community.description && (
@@ -179,7 +179,7 @@ export default async function CommunityDetailPage({ params }: Props) {
           </div>
 
           {/* Stats */}
-          <div className="mt-5 flex flex-wrap gap-5 border-t border-border/60 pt-4">
+          <div className="mt-4 flex flex-wrap gap-4 border-t border-border/60 pt-4 sm:mt-5 sm:gap-5">
             <div className="flex items-center gap-2">
               <Users className="size-4 text-primary" />
               <span className="text-sm font-semibold text-foreground">

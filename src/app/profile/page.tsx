@@ -54,15 +54,15 @@ export default async function ProfilePage() {
         <div className="h-32 bg-gradient-to-br from-primary/20 via-primary/10 to-transparent" />
 
         {/* Profile Info */}
-        <div className="relative px-6 pb-6">
+        <div className="relative px-4 pb-4 sm:px-6 sm:pb-6">
           {/* Avatar */}
-          <div className="-mt-12 mb-4">
-            <Avatar className="size-24 ring-4 ring-card">
+          <div className="-mt-10 mb-3 sm:-mt-12 sm:mb-4">
+            <Avatar className="size-20 ring-4 ring-card sm:size-24">
               <AvatarImage
                 src={user.image || "https://github.com/shadcn.png"}
                 alt="User"
               />
-              <AvatarFallback className="text-2xl font-bold">
+              <AvatarFallback className="text-xl font-bold sm:text-2xl">
                 {user.name?.[0]?.toUpperCase() ||
                   user.email[0].toUpperCase()}
               </AvatarFallback>
@@ -70,21 +70,21 @@ export default async function ProfilePage() {
           </div>
 
           {/* Name & Email */}
-          <div className="flex items-start justify-between">
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-foreground">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h1 className="truncate text-xl font-bold tracking-tight text-foreground sm:text-2xl">
                 {user.name || "Anonymous User"}
               </h1>
               <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
-                <Mail className="size-4" />
-                <span>{user.email}</span>
+                <Mail className="size-4 shrink-0" />
+                <span className="truncate">{user.email}</span>
               </div>
             </div>
             <EditProfileModal user={user as any} />
           </div>
 
           {/* Stats */}
-          <div className="mt-6 flex gap-6 border-t border-border/60 pt-4">
+          <div className="mt-4 flex flex-wrap gap-4 border-t border-border/60 pt-4 sm:mt-6 sm:gap-6">
             <div className="flex items-center gap-2">
               <FileText className="size-4 text-primary" />
               <span className="text-sm font-semibold text-foreground">

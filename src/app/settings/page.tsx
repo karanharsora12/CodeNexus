@@ -111,12 +111,12 @@ export default async function SettingsPage() {
             <h2 className="text-base font-bold text-foreground">Session</h2>
           </div>
           <div className="rounded-xl border border-border/60 bg-card p-4">
-            <div className="flex items-center justify-between">
-              <div>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
                 <p className="text-sm font-medium text-foreground">
                   Sign out of your account
                 </p>
-                <p className="text-xs text-muted-foreground">
+                <p className="truncate text-xs text-muted-foreground">
                   {session
                     ? `Signed in as ${session.email}`
                     : "No active session"}
