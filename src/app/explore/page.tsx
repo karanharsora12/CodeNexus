@@ -33,23 +33,24 @@ export default async function ExplorePage() {
 
       {/* Category Pills */}
       <div className="scrollbar-hide flex gap-2 overflow-x-auto pb-1">
-        <span className="shrink-0 rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground">
+        <a href="#" className="shrink-0 rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground">
           All
-        </span>
+        </a>
         {categories.map((cat) => (
-          <span
+          <a
             key={cat.id}
+            href={`#${cat.name.toLowerCase().replace(/\s+/g, '-')}`}
             className="shrink-0 cursor-pointer rounded-full bg-muted/60 px-4 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             {cat.name}
-          </span>
+          </a>
         ))}
       </div>
 
       {/* Categories Grid */}
       <div className="flex flex-col gap-8 pb-10">
         {categories.map((category) => (
-          <section key={category.id}>
+          <section key={category.id} id={category.name.toLowerCase().replace(/\s+/g, '-')}>
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-base font-bold text-foreground">
                 {category.name}

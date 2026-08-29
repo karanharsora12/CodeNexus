@@ -26,7 +26,7 @@ export async function LeftSidebar() {
   const session = await getSession();
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full flex-col border-r border-border/60">
       <div className="flex-1 overflow-y-auto px-2 py-4">
         {/* Main Navigation */}
         <div className="space-y-0.5">

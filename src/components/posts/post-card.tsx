@@ -11,7 +11,17 @@ import {
   Share2,
   Bookmark,
   Check,
+  Flag,
+  EyeOff,
+  Link as LinkIcon,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -41,8 +51,7 @@ function communityHue(name: string): number {
 }
 
 function formatCount(value: number): string {
-  if (value >= 1000)
-    return `${(value / 1000).toFixed(1).replace(/\.0$/, "")}k`;
+  if (value >= 1000) return `${(value / 1000).toFixed(1).replace(/\.0$/, "")}k`;
   return String(value);
 }
 
@@ -80,7 +89,9 @@ function VoteButton({
 
 export function PostCard({ post }: { post: Post }) {
   const [votes, setVotes] = React.useState(post.upvotes);
-  const [userVote, setUserVote] = React.useState<"up" | "down" | null>(post.userVote || null);
+  const [userVote, setUserVote] = React.useState<"up" | "down" | null>(
+    post.userVote || null,
+  );
   const [isSaved, setIsSaved] = React.useState(!!post.isSaved);
   const [isPending, startTransition] = React.useTransition();
   const [copied, setCopied] = React.useState(false);
@@ -195,7 +206,7 @@ export function PostCard({ post }: { post: Post }) {
               {post.community.charAt(0)}
             </span>
             <span className="font-semibold text-foreground/80">
-              r/{post.community}
+              {post.community}
             </span>
           </span>
 
@@ -204,8 +215,7 @@ export function PostCard({ post }: { post: Post }) {
           </span>
 
           <span className="hidden min-[440px]:inline">
-            Posted by{" "}
-            <span className="text-foreground/70">{post.author}</span>
+            Posted by <span className="text-foreground/70">{post.author}</span>
           </span>
 
           <span className="text-border/60 sm:hidden" aria-hidden>
@@ -219,9 +229,7 @@ export function PostCard({ post }: { post: Post }) {
               onClick={() => handleVote("up")}
               className={cn(
                 "grid size-6 place-items-center rounded transition-colors",
-                userVote === "up"
-                  ? "text-primary"
-                  : "text-muted-foreground/60",
+                userVote === "up" ? "text-primary" : "text-muted-foreground/60",
               )}
             >
               <ArrowUp className="size-3.5" strokeWidth={2.5} />
@@ -261,14 +269,12 @@ export function PostCard({ post }: { post: Post }) {
         {post.tags.length > 0 && (
           <div className="flex flex-wrap gap-1.5 px-4 pb-2">
             {post.tags.map((tag) => (
-              <Link key={tag} href={`/category/${tag.toLowerCase()}`}>
-                <Badge
-                  variant="secondary"
-                  className="rounded-md bg-muted/50 px-2 py-0.5 text-[10px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                >
-                  {tag}
-                </Badge>
-              </Link>
+              <Badge
+                variant="secondary"
+                className="rounded-md bg-muted/50 px-2 py-0.5 text-[10px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                {tag}
+              </Badge>
             ))}
           </div>
         )}
@@ -300,7 +306,9 @@ export function PostCard({ post }: { post: Post }) {
             ) : (
               <Share2 className="size-4" />
             )}
-            <span className="hidden sm:inline">{copied ? "Copied!" : "Share"}</span>
+            <span className="hidden sm:inline">
+              {copied ? "Copied!" : "Share"}
+            </span>
           </button>
 
           {/* Save */}
@@ -314,16 +322,35 @@ export function PostCard({ post }: { post: Post }) {
                 : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
             )}
           >
-            <Bookmark
-              className={cn("size-4", isSaved && "fill-current")}
-            />
-            <span className="hidden sm:inline">{isSaved ? "Saved" : "Save"}</span>
+            <Bookmark className={cn("size-4", isSaved && "fill-current")} />
+            <span className="hidden sm:inline">
+              {isSaved ? "Saved" : "Save"}
+            </span>
           </button>
 
           {/* More */}
-          <button className="ml-auto grid size-8 place-items-center rounded-lg text-muted-foreground/60 transition-colors hover:bg-muted/70 hover:text-foreground">
-            <MoreHorizontal className="size-4" />
-          </button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button className="ml-auto grid size-8 place-items-center rounded-lg text-muted-foreground/60 transition-colors hover:bg-muted/70 hover:text-foreground">
+                <MoreHorizontal className="size-4" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-[160px]">
+              <DropdownMenuItem onClick={handleShare}>
+                <LinkIcon className="mr-2 size-4" />
+                Copy Link
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem>
+                <EyeOff className="mr-2 size-4" />
+                Hide Post
+              </DropdownMenuItem>
+              <DropdownMenuItem className="text-destructive focus:text-destructive">
+                <Flag className="mr-2 size-4" />
+                Report
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </article>
