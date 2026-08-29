@@ -7,28 +7,25 @@ import {
   users,
   history,
   savedPosts,
+  postVotes,
 } from "@/lib/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { PostCard } from "@/components/posts/post-card";
 import { formatTimeAgo } from "@/lib/helper";
 
 export default async function HistoryPage() {
-  let user = await getSession();
+  const user = await getSession();
 
   if (!user) {
-    const [mockUser] = await db.select().from(users).limit(1);
-    if (!mockUser) {
-      return (
-        <div className="flex flex-col items-center justify-center py-20 text-center gap-4">
-          <Clock className="h-12 w-12 text-muted-foreground/30" />
-          <h1 className="text-xl font-semibold">Authentication Required</h1>
-          <p className="text-sm text-muted-foreground">
-            Please log in to view your browsing history.
-          </p>
-        </div>
-      );
-    }
-    user = mockUser;
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center gap-4">
+        <Clock className="h-12 w-12 text-muted-foreground/30" />
+        <h1 className="text-xl font-semibold">Authentication Required</h1>
+        <p className="text-sm text-muted-foreground">
+          Please log in to view your browsing history.
+        </p>
+      </div>
+    );
   }
 
   const savedPostIds = new Set<string>();
@@ -37,6 +34,13 @@ export default async function HistoryPage() {
     .from(savedPosts)
     .where(eq(savedPosts.userId, user.id));
   saves.forEach((s) => savedPostIds.add(s.postId));
+
+  const userVotes = new Map<string, 1 | -1>();
+  const votes = await db
+    .select({ postId: postVotes.postId, value: postVotes.value })
+    .from(postVotes)
+    .where(eq(postVotes.userId, user.id));
+  votes.forEach((v) => userVotes.set(v.postId, v.value as 1 | -1));
 
   const dbHistoryPosts = await db
     .select({
@@ -64,6 +68,7 @@ export default async function HistoryPage() {
     tags: p.tags || [],
     author: p.author || "Unknown",
     isSaved: savedPostIds.has(p.id),
+    userVote: (userVotes.get(p.id) === 1 ? "up" : userVotes.get(p.id) === -1 ? "down" : null) as "up" | "down" | null,
   }));
 
   return (

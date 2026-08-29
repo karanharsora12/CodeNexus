@@ -97,3 +97,35 @@ export const history = pgTable("history", {
 }, (t) => [
   uniqueIndex("history_user_post_idx").on(t.userId, t.postId)
 ]);
+
+export const postVotes = pgTable("post_votes", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  postId: varchar("post_id", { length: 255 })
+    .notNull()
+    .references(() => posts.id, { onDelete: "cascade" }),
+  value: integer("value").notNull(), // 1 for upvote, -1 for downvote
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (t) => [
+  uniqueIndex("post_votes_user_post_idx").on(t.userId, t.postId)
+]);
+
+export const commentVotes = pgTable("comment_votes", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  commentId: text("comment_id")
+    .notNull()
+    .references(() => comments.id, { onDelete: "cascade" }),
+  value: integer("value").notNull(), // 1 for upvote, -1 for downvote
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (t) => [
+  uniqueIndex("comment_votes_user_comment_idx").on(t.userId, t.commentId)
+]);

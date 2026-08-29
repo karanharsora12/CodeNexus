@@ -4,6 +4,8 @@ import { useState } from "react"
 import { formatTimeAgo } from "@/lib/helper"
 import { ArrowDown, ArrowUp } from "lucide-react"
 import { CommentForm } from "./comment-form"
+import { toggleCommentVote } from "@/lib/actions/vote"
+import { cn } from "@/lib/utils"
 
 interface CommentData {
   id: string
@@ -12,6 +14,7 @@ interface CommentData {
   upvotes: number
   author: string
   parentId: string | null
+  userVote?: "up" | "down" | null
   children?: CommentData[]
 }
 
@@ -23,6 +26,42 @@ interface CommentItemProps {
 
 export function CommentItem({ comment, postId, depth = 0 }: CommentItemProps) {
   const [isReplying, setIsReplying] = useState(false)
+  const [votes, setVotes] = useState(comment.upvotes)
+  const [userVote, setUserVote] = useState<"up" | "down" | null>(comment.userVote || null)
+
+  const handleVote = async (direction: "up" | "down") => {
+    const prev = userVote;
+    const prevVotes = votes;
+    let newVote: "up" | "down" | null = null;
+    let newVotes = votes;
+
+    if (direction === "up") {
+      if (userVote === "up") {
+        newVote = null;
+        newVotes = votes - 1;
+      } else {
+        newVote = "up";
+        newVotes = userVote === "down" ? votes + 2 : votes + 1;
+      }
+    } else {
+      if (userVote === "down") {
+        newVote = null;
+        newVotes = votes + 1;
+      } else {
+        newVote = "down";
+        newVotes = userVote === "up" ? votes - 2 : votes - 1;
+      }
+    }
+
+    setUserVote(newVote);
+    setVotes(newVotes);
+
+    const result = await toggleCommentVote(comment.id, newVote);
+    if (result.error) {
+      setUserVote(prev);
+      setVotes(prevVotes);
+    }
+  };
 
   // Max depth to prevent infinitely squished UI
   const maxDepth = 4
@@ -52,13 +91,21 @@ export function CommentItem({ comment, postId, depth = 0 }: CommentItemProps) {
           />
           
           <div className="mt-2 flex items-center gap-1">
-            <button aria-label="Upvote comment" className="p-1 rounded text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
+            <button 
+              aria-label="Upvote comment" 
+              onClick={() => handleVote("up")}
+              className={cn("p-1 rounded transition-colors", userVote === "up" ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground")}
+            >
               <ArrowUp className="size-4" />
             </button>
-            <span className="text-xs font-semibold tabular-nums text-foreground/80 min-w-4 text-center">
-              {comment.upvotes}
+            <span className={cn("text-xs font-semibold tabular-nums min-w-4 text-center", userVote === "up" ? "text-primary" : userVote === "down" ? "text-destructive" : "text-foreground/80")}>
+              {votes}
             </span>
-            <button aria-label="Downvote comment" className="p-1 rounded text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
+            <button 
+              aria-label="Downvote comment" 
+              onClick={() => handleVote("down")}
+              className={cn("p-1 rounded transition-colors", userVote === "down" ? "bg-destructive/10 text-destructive" : "text-muted-foreground hover:bg-muted hover:text-foreground")}
+            >
               <ArrowDown className="size-4" />
             </button>
             

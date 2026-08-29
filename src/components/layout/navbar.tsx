@@ -50,6 +50,7 @@ export async function Navbar() {
                 variant="default"
                 className="hidden md:flex gap-2 rounded-full"
                 render={<Link href="/post/new" />}
+                nativeButton={false}
               >
                 <Plus className="h-4 w-4" />
                 <span>Create</span>

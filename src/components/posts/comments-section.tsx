@@ -1,6 +1,7 @@
 import { db } from "@/lib/db"
-import { comments, users } from "@/lib/db/schema"
-import { eq, desc } from "drizzle-orm"
+import { comments, users, commentVotes } from "@/lib/db/schema"
+import { eq, desc, inArray, and } from "drizzle-orm"
+import { getSession } from "@/lib/auth-utils"
 import { MessageSquare } from "lucide-react"
 import { CommentItem } from "./comment-item"
 
@@ -15,6 +16,7 @@ type CommentData = {
   upvotes: number
   author: string
   parentId: string | null
+  userVote?: "up" | "down" | null
   children?: CommentData[]
 }
 
@@ -42,13 +44,33 @@ export async function CommentsSection({ postId }: CommentsSectionProps) {
     )
   }
 
+  const user = await getSession();
+  const userVotes = new Map<string, 1 | -1>();
+  if (user) {
+    const commentIds = dbComments.map(c => c.id);
+    if (commentIds.length > 0) {
+      const votes = await db
+        .select({ commentId: commentVotes.commentId, value: commentVotes.value })
+        .from(commentVotes)
+        .where(
+          and(
+            eq(commentVotes.userId, user.id),
+            inArray(commentVotes.commentId, commentIds)
+          )
+        );
+      votes.forEach(v => userVotes.set(v.commentId, v.value as 1 | -1));
+    }
+  }
+
   // Build tree
   const commentMap = new Map<string, CommentData>()
   const rootComments: CommentData[] = []
 
   // Initialize map
   dbComments.forEach(c => {
-    commentMap.set(c.id, { ...c, author: c.author || "Unknown", children: [] })
+    const v = userVotes.get(c.id);
+    const userVote = v === 1 ? "up" : v === -1 ? "down" : null;
+    commentMap.set(c.id, { ...c, author: c.author || "Unknown", children: [], userVote })
   })
 
   // Build hierarchy

@@ -1,7 +1,7 @@
 import { getSession } from "@/lib/auth-utils";
 import { Bookmark, Inbox, Clock } from "lucide-react";
 import { db } from "@/lib/db";
-import { posts, communities, users, savedPosts } from "@/lib/db/schema";
+import { posts, communities, users, savedPosts, postVotes } from "@/lib/db/schema";
 import { eq, desc, count } from "drizzle-orm";
 import { PostCard } from "@/components/posts/post-card";
 import { formatTimeAgo } from "@/lib/helper";
@@ -9,6 +9,25 @@ import Link from "next/link";
 
 export default async function SavedPage() {
   let user = await getSession();
+
+  if (!user) {
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center gap-4">
+        <Clock className="h-12 w-12 text-muted-foreground/30" />
+        <h1 className="text-xl font-semibold">Authentication Required</h1>
+        <p className="text-sm text-muted-foreground">
+          Please log in to view your saved posts.
+        </p>
+      </div>
+    );
+  }
+
+  const userVotes = new Map<string, 1 | -1>();
+  const votes = await db
+    .select({ postId: postVotes.postId, value: postVotes.value })
+    .from(postVotes)
+    .where(eq(postVotes.userId, user.id));
+  votes.forEach((v) => userVotes.set(v.postId, v.value as 1 | -1));
 
   const dbSavedPosts = await db
     .select({
@@ -35,6 +54,7 @@ export default async function SavedPage() {
     tags: p.tags || [],
     author: p.author || "Unknown",
     isSaved: true,
+    userVote: (userVotes.get(p.id) === 1 ? "up" : userVotes.get(p.id) === -1 ? "down" : null) as "up" | "down" | null,
   }));
 
   return (

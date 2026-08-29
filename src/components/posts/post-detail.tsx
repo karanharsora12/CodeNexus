@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -13,11 +15,11 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatTimeAgo } from "@/lib/helper";
 import { CommentForm } from "./comment-form";
-import { CommentsSection } from "./comments-section";
 import { SaveButton } from "./save-button";
 import { ShareButton } from "./share-button";
 import { PostViewTracker } from "./post-view-tracker";
-import { Suspense } from "react";
+import { Suspense, useState, useTransition, useEffect } from "react";
+import { togglePostVote } from "@/lib/actions/vote";
 
 interface PostDetailProps {
   post: {
@@ -31,7 +33,9 @@ interface PostDetailProps {
     community: string;
     author: string;
     isSaved?: boolean;
+    userVote?: "up" | "down" | null;
   };
+  children?: React.ReactNode;
 }
 
 function communityHue(name: string): number {
@@ -47,25 +51,80 @@ function formatCount(value: number): string {
   return String(value);
 }
 
-function VoteButton({ direction }: { direction: "up" | "down" }) {
+function VoteButton({ direction, active, onClick, disabled }: { direction: "up" | "down", active?: boolean, onClick?: () => void, disabled?: boolean }) {
   const Icon = direction === "up" ? ArrowUp : ArrowDown;
   return (
     <button
+      onClick={onClick}
+      disabled={disabled}
       aria-label={direction === "up" ? "Upvote" : "Downvote"}
-      className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-muted-foreground/70 transition-colors hover:bg-accent hover:text-foreground"
+      className={cn(
+        "grid size-8 shrink-0 cursor-pointer place-items-center rounded-full transition-colors",
+        active
+          ? direction === "up"
+            ? "bg-primary/15 text-primary"
+            : "bg-destructive/15 text-destructive"
+          : "text-muted-foreground/70 hover:bg-accent hover:text-foreground",
+        disabled && "opacity-50 cursor-not-allowed"
+      )}
     >
-      <Icon className="size-5" strokeWidth={2.5} />
+      <Icon className="size-5" strokeWidth={2.5} fill={active ? "currentColor" : "none"} />
     </button>
   );
 }
 
-export function PostDetail({ post }: PostDetailProps) {
+export function PostDetail({ post, children }: PostDetailProps) {
   if (!post) {
     notFound();
   }
 
+  const [votes, setVotes] = useState(post.upvotes);
+  const [userVote, setUserVote] = useState<"up" | "down" | null>(post.userVote || null);
+  const [isPending, startTransition] = useTransition();
+
+  useEffect(() => {
+    setVotes(post.upvotes);
+    setUserVote(post.userVote || null);
+  }, [post.upvotes, post.userVote]);
+
+  const handleVote = (direction: "up" | "down") => {
+    const prev = userVote;
+    const prevVotes = votes;
+    let newVote: "up" | "down" | null = null;
+    let newVotes = votes;
+
+    if (direction === "up") {
+      if (userVote === "up") {
+        newVote = null;
+        newVotes = votes - 1;
+      } else {
+        newVote = "up";
+        newVotes = userVote === "down" ? votes + 2 : votes + 1;
+      }
+    } else {
+      if (userVote === "down") {
+        newVote = null;
+        newVotes = votes + 1;
+      } else {
+        newVote = "down";
+        newVotes = userVote === "up" ? votes - 2 : votes - 1;
+      }
+    }
+
+    setUserVote(newVote);
+    setVotes(newVotes);
+
+    startTransition(async () => {
+      const result = await togglePostVote(post.id, newVote);
+      if (result.error) {
+        setUserVote(prev);
+        setVotes(prevVotes);
+      }
+    });
+  };
+
   const hue = communityHue(post.community);
-  const formattedVotes = formatCount(post.upvotes);
+  const formattedVotes = formatCount(votes);
   const timeAgo = formatTimeAgo(post.createdAt);
 
   return (
@@ -75,11 +134,11 @@ export function PostDetail({ post }: PostDetailProps) {
         <div className="flex">
           {/* Vote rail — desktop */}
           <div className="hidden w-14 shrink-0 flex-col items-center gap-1 border-r border-border/60 bg-muted/20 py-4 sm:flex">
-            <VoteButton direction="up" />
-            <span className="my-1 text-sm font-bold tabular-nums text-foreground">
+            <VoteButton direction="up" active={userVote === "up"} onClick={() => handleVote("up")} disabled={isPending} />
+            <span className={cn("my-1 text-sm font-bold tabular-nums", userVote === "up" ? "text-primary" : userVote === "down" ? "text-destructive" : "text-foreground")}>
               {formattedVotes}
             </span>
-            <VoteButton direction="down" />
+            <VoteButton direction="down" active={userVote === "down"} onClick={() => handleVote("down")} disabled={isPending} />
           </div>
 
           <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5 lg:p-6">
@@ -155,11 +214,11 @@ export function PostDetail({ post }: PostDetailProps) {
             <div className="mt-6 flex flex-wrap items-center gap-2">
               {/* Mobile vote controls */}
               <div className="flex shrink-0 items-center gap-0.5 rounded-full border border-border/50 bg-muted/40 py-1 pl-1 pr-3 sm:hidden">
-                <VoteButton direction="up" />
-                <span className="px-2 text-xs font-bold tabular-nums">
+                <VoteButton direction="up" active={userVote === "up"} onClick={() => handleVote("up")} disabled={isPending} />
+                <span className={cn("px-2 text-xs font-bold tabular-nums", userVote === "up" ? "text-primary" : userVote === "down" ? "text-destructive" : "text-foreground")}>
                   {formattedVotes}
                 </span>
-                <VoteButton direction="down" />
+                <VoteButton direction="down" active={userVote === "down"} onClick={() => handleVote("down")} disabled={isPending} />
               </div>
 
               <Button
@@ -201,7 +260,7 @@ export function PostDetail({ post }: PostDetailProps) {
             </div>
           }
         >
-          <CommentsSection postId={post.id} />
+          {children}
         </Suspense>
       </div>
     </div>

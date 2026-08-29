@@ -1,8 +1,10 @@
 import { db } from "@/lib/db";
-import { posts, communities, users, comments, savedPosts } from "@/lib/db/schema";
+import { posts, communities, users, comments, savedPosts, postVotes } from "@/lib/db/schema";
 import { eq, sql, and } from "drizzle-orm";
 import { PostDetail } from "@/components/posts/post-detail";
+import { CommentsSection } from "@/components/posts/comments-section";
 import { notFound } from "next/navigation";
+import { getSession } from "@/lib/auth-utils";
 
 interface PostPageProps {
   params: Promise<{
@@ -40,11 +42,17 @@ export default async function PostPage({ params }: PostPageProps) {
     .from(comments)
     .where(eq(comments.postId, id));
 
-  const [user] = await db.select().from(users).limit(1);
+  const user = await getSession();
   let isSaved = false;
+  let userVote: "up" | "down" | null = null;
   if (user) {
     const [saved] = await db.select().from(savedPosts).where(and(eq(savedPosts.postId, id), eq(savedPosts.userId, user.id))).limit(1);
     if (saved) isSaved = true;
+
+    const [vote] = await db.select().from(postVotes).where(and(eq(postVotes.postId, id), eq(postVotes.userId, user.id))).limit(1);
+    if (vote) {
+      userVote = vote.value === 1 ? "up" : vote.value === -1 ? "down" : null;
+    }
   }
 
   // Type transformation for the component
@@ -54,11 +62,14 @@ export default async function PostPage({ params }: PostPageProps) {
     author: dbPost.author || "Unknown",
     commentCount: count, // override with true count
     isSaved,
+    userVote,
   };
 
   return (
     <div className="mx-auto w-full max-w-3xl pt-2">
-      <PostDetail post={post} />
+      <PostDetail post={post}>
+        <CommentsSection postId={post.id} />
+      </PostDetail>
     </div>
   );
 }
