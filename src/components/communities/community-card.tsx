@@ -6,11 +6,16 @@ export interface Community {
   description?: string | null;
   memberCount: string | number;
   icon?: string | null;
+  isJoined?: boolean;
 }
 
+import * as React from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Loader2 } from "lucide-react";
+import { toggleJoinCommunity } from "@/lib/actions/communities";
+import { cn } from "@/lib/utils";
 
 function communityHue(name: string): number {
   let hash = 0;
@@ -21,6 +26,8 @@ function communityHue(name: string): number {
 }
 
 export function CommunityCard({ community }: { community: Community }) {
+  const [isJoined, setIsJoined] = React.useState(!!community.isJoined);
+  const [isPending, setIsPending] = React.useState(false);
   const hue = communityHue(community.name);
 
   const formattedMembers =
@@ -31,6 +38,19 @@ export function CommunityCard({ community }: { community: Community }) {
           ? (community.memberCount / 1000).toFixed(0) + "K"
           : community.memberCount
       : community.memberCount;
+
+  const handleToggle = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (isPending) return;
+
+    setIsPending(true);
+    const result = await toggleJoinCommunity(community.id);
+    if (result.success) {
+      setIsJoined(result.isJoined!);
+    }
+    setIsPending(false);
+  };
 
   return (
     <Link
@@ -60,12 +80,22 @@ export function CommunityCard({ community }: { community: Community }) {
 
       {/* Join Button */}
       <Button
-        variant="secondary"
+        variant={isJoined ? "outline" : "secondary"}
         size="sm"
-        className="shrink-0 rounded-full px-3.5 font-semibold"
-        onClick={(e) => e.preventDefault()}
+        className={cn(
+          "shrink-0 rounded-full px-3.5 font-semibold",
+          isJoined && "border-primary/30 text-primary hover:bg-primary/10",
+        )}
+        onClick={handleToggle}
+        disabled={isPending}
       >
-        Join
+        {isPending ? (
+          <Loader2 className="size-3.5 animate-spin" />
+        ) : isJoined ? (
+          "Joined"
+        ) : (
+          "Join"
+        )}
       </Button>
     </Link>
   );

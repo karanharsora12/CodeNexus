@@ -5,7 +5,7 @@ import * as dotenv from "dotenv";
 import { v4 as uuidv4 } from "uuid";
 import { sql } from "drizzle-orm";
 
-dotenv.config({ path: ".env.local" });
+dotenv.config({ path: ".env" });
 
 async function main() {
   console.log("Seeding database...");
@@ -38,13 +38,16 @@ async function main() {
       memberCount: parseMemberCount(c.memberCount),
     }));
 
-    await db.insert(communities).values(communityData).onConflictDoUpdate({
-      target: communities.id,
-      set: {
-        categoryId: sql`EXCLUDED.category_id`,
-        description: sql`EXCLUDED.description`,
-      }
-    });
+    await db
+      .insert(communities)
+      .values(communityData)
+      .onConflictDoUpdate({
+        target: communities.id,
+        set: {
+          categoryId: sql`EXCLUDED.category_id`,
+          description: sql`EXCLUDED.description`,
+        },
+      });
     console.log(`Inserted ${communityData.length} communities.`);
 
     // 2. Extract unique authors and create users

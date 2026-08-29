@@ -73,14 +73,7 @@ export async function RightSidebar() {
     <div className="w-full py-6">
       <div className="space-y-3.5 mr-5">
         {/* Trending Posts - Reddit style */}
-        <SideSection
-          title="Trending"
-          action={
-            <button className="text-xs font-semibold text-primary hover:underline">
-              Clear
-            </button>
-          }
-        >
+        <SideSection title="Trending">
           <div className="divide-y divide-border/40">
             {topPosts.map((post) => {
               const hue = communityHue(post.communityName);

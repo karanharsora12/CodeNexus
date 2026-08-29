@@ -54,12 +54,12 @@ export async function LeftSidebar() {
           <NavItem
             icon={<Users className="size-5 shrink-0" />}
             label="My Communities"
-            href="/communities"
+            href="/communities/my"
           />
           <NavItem
             icon={<Globe className="size-5 shrink-0" />}
             label="All Communities"
-            href="/communities"
+            href="/communities/all"
           />
         </NavGroup>
 

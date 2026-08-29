@@ -1,8 +1,7 @@
 import postgres from "postgres";
 import { config } from "dotenv";
 
-config({ path: ".env.local" });
-
+config({ path: ".env" });
 
 async function setup() {
   // Connect to the default 'postgres' database to issue the CREATE DATABASE command
@@ -19,13 +18,14 @@ async function setup() {
 
   try {
     console.log("Checking if 'devnexus' database exists...");
-    const result = await sql`SELECT 1 FROM pg_database WHERE datname = 'devnexus'`;
-    
+    const result =
+      await sql`SELECT 1 FROM pg_database WHERE datname = 'devnexus'`;
+
     if (result.length === 0) {
       console.log("Database 'devnexus' does not exist. Creating...");
       // Postgres requires CREATE DATABASE to be run outside of a transaction block
       // We can use sql.unsafe for raw queries that can't be parameterized
-      await sql.unsafe('CREATE DATABASE devnexus');
+      await sql.unsafe("CREATE DATABASE devnexus");
       console.log("Database 'devnexus' created successfully!");
     } else {
       console.log("Database 'devnexus' already exists.");

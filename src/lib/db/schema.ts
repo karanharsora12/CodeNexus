@@ -130,6 +130,21 @@ export const commentVotes = pgTable("comment_votes", {
   uniqueIndex("comment_votes_user_comment_idx").on(t.userId, t.commentId)
 ]);
 
+export const communityMembers = pgTable("community_members", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  communityId: varchar("community_id", { length: 255 })
+    .notNull()
+    .references(() => communities.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (t) => [
+  uniqueIndex("community_members_user_community_idx").on(t.userId, t.communityId),
+]);
+
 export const otps = pgTable("otps", {
   id: text("id")
     .primaryKey()

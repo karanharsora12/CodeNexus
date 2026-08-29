@@ -9,6 +9,7 @@ import { MobileNavigation } from "./mobile-navigation";
 import { LeftSidebar } from "./left-sidebar";
 import { getSession } from "@/lib/auth-utils";
 import { AuthModal } from "@/components/auth/auth-modal";
+import { GlobalSearch } from "@/components/shared/global-search";
 
 export async function Navbar() {
   const session = await getSession();
@@ -26,14 +27,7 @@ export async function Navbar() {
         </div>
 
         <div className="flex-1 flex items-center justify-center max-w-2xl mx-auto hidden md:flex">
-          <div className="relative w-full">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              type="search"
-              placeholder="Search communities, posts, developers..."
-              className="w-full pl-9 bg-muted/50 border-none rounded-full focus-visible:ring-1 focus-visible:bg-background transition-colors"
-            />
-          </div>
+          <GlobalSearch />
         </div>
 
         <div className="flex items-center justify-end gap-2 flex-1 md:flex-none md:w-[300px]">
@@ -54,24 +48,6 @@ export async function Navbar() {
               >
                 <Plus className="h-4 w-4" />
                 <span>Create</span>
-              </Button>
-
-              <Button
-                variant="ghost"
-                size="icon"
-                className="hidden sm:flex rounded-full"
-              >
-                <MessageSquare className="h-5 w-5" />
-                <span className="sr-only">Messages</span>
-              </Button>
-
-              <Button
-                variant="ghost"
-                size="icon"
-                className="hidden sm:flex rounded-full"
-              >
-                <Bell className="h-5 w-5" />
-                <span className="sr-only">Notifications</span>
               </Button>
 
               <Avatar className="h-8 w-8 cursor-pointer ring-2 ring-transparent transition-all hover:ring-primary/20">
