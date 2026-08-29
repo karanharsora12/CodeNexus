@@ -1,6 +1,18 @@
-import { getSession } from "@/lib/auth-utils"
-import { User, Mail, Calendar, Settings } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { getSession } from "@/lib/auth-utils";
+import {
+  User,
+  Mail,
+  Calendar,
+  Settings,
+  FileText,
+  Bookmark,
+  Users,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { db } from "@/lib/db";
+import { posts, savedPosts, communities } from "@/lib/db/schema";
+import { eq, count } from "drizzle-orm";
 
 export default async function ProfilePage() {
   const user = await getSession();
@@ -8,43 +20,128 @@ export default async function ProfilePage() {
   if (!user) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center gap-4">
-        <User className="h-16 w-16 text-muted-foreground/30" />
-        <h1 className="text-2xl font-bold">Authentication Required</h1>
-        <p className="text-muted-foreground">Please log in to view your profile.</p>
+        <User className="h-12 w-12 text-muted-foreground/30" />
+        <h1 className="text-xl font-semibold">Authentication Required</h1>
+        <p className="text-sm text-muted-foreground">
+          Please log in to view your profile.
+        </p>
       </div>
     );
   }
 
-  return (
-    <div className="flex flex-col gap-8 w-full max-w-3xl mx-auto xl:mx-0">
-      <div className="flex flex-col gap-2 pb-2 border-b border-border/60">
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">
-          My Profile
-        </h1>
-        <p className="text-lg text-muted-foreground">
-          Manage your account settings and preferences.
-        </p>
-      </div>
+  // Get user stats
+  const [postCount] = await db
+    .select({ value: count() })
+    .from(posts)
+    .where(eq(posts.authorId, user.id));
 
-      <div className="flex flex-col gap-6">
-        <div className="flex items-center gap-6 p-6 border rounded-lg bg-card/50 backdrop-blur">
-          <div className="h-24 w-24 rounded-full bg-primary/20 flex items-center justify-center text-primary text-3xl font-bold">
-            {user.name ? user.name.charAt(0).toUpperCase() : <User className="h-10 w-10" />}
+  const [savedCount] = await db
+    .select({ value: count() })
+    .from(savedPosts)
+    .where(eq(savedPosts.userId, user.id));
+
+  return (
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 lg:gap-7">
+      {/* Profile Header Card */}
+      <section className="overflow-hidden rounded-2xl border border-border/60 bg-card">
+        {/* Banner */}
+        <div className="h-32 bg-gradient-to-br from-primary/20 via-primary/10 to-transparent" />
+
+        {/* Profile Info */}
+        <div className="relative px-6 pb-6">
+          {/* Avatar */}
+          <div className="-mt-12 mb-4">
+            <Avatar className="size-24 ring-4 ring-card">
+              <AvatarImage
+                src={user.image || "https://github.com/shadcn.png"}
+                alt="User"
+              />
+              <AvatarFallback className="text-2xl font-bold">
+                {user.name?.[0]?.toUpperCase() ||
+                  user.email[0].toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
           </div>
-          <div className="flex flex-col gap-2">
-            <h2 className="text-2xl font-bold">{user.name || "Anonymous User"}</h2>
-            <div className="flex items-center gap-2 text-muted-foreground">
-              <Mail className="h-4 w-4" />
-              <span>{user.email}</span>
+
+          {/* Name & Email */}
+          <div className="flex items-start justify-between">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-foreground">
+                {user.name || "Anonymous User"}
+              </h1>
+              <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
+                <Mail className="size-4" />
+                <span>{user.email}</span>
+              </div>
             </div>
-          </div>
-          <div className="ml-auto flex items-start h-full">
             <Button variant="outline" size="sm" className="gap-2">
-              <Settings className="h-4 w-4" /> Edit Profile
+              <Settings className="size-4" />
+              Edit Profile
             </Button>
           </div>
+
+          {/* Stats */}
+          <div className="mt-6 flex gap-6 border-t border-border/60 pt-4">
+            <div className="flex items-center gap-2">
+              <FileText className="size-4 text-primary" />
+              <span className="text-sm font-semibold text-foreground">
+                {postCount?.value ?? 0}
+              </span>
+              <span className="text-sm text-muted-foreground">posts</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Bookmark className="size-4 text-primary" />
+              <span className="text-sm font-semibold text-foreground">
+                {savedCount?.value ?? 0}
+              </span>
+              <span className="text-sm text-muted-foreground">saved</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Users className="size-4 text-primary" />
+              <span className="text-sm font-semibold text-foreground">
+                {communities ? 0 : 0}
+              </span>
+              <span className="text-sm text-muted-foreground">
+                communities
+              </span>
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
+
+      {/* Quick Links */}
+      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <a
+          href="/saved"
+          className="group flex items-center gap-4 rounded-xl border border-border/60 bg-card p-4 transition-colors hover:bg-muted/40"
+        >
+          <span className="grid size-10 place-items-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary/15">
+            <Bookmark className="size-5" />
+          </span>
+          <div>
+            <h3 className="text-sm font-semibold text-foreground">Saved Posts</h3>
+            <p className="text-xs text-muted-foreground">
+              View your bookmarked discussions
+            </p>
+          </div>
+        </a>
+        <a
+          href="/history"
+          className="group flex items-center gap-4 rounded-xl border border-border/60 bg-card p-4 transition-colors hover:bg-muted/40"
+        >
+          <span className="grid size-10 place-items-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary/15">
+            <Calendar className="size-5" />
+          </span>
+          <div>
+            <h3 className="text-sm font-semibold text-foreground">
+              Browsing History
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              Posts you&apos;ve recently viewed
+            </p>
+          </div>
+        </a>
+      </section>
     </div>
-  )
+  );
 }

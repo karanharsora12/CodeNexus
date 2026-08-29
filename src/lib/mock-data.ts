@@ -13,6 +13,8 @@ export interface Post {
 export interface Community {
   id: string;
   name: string;
+  category?: string;
+  description?: string;
   memberCount: string;
   icon?: string;
 }
@@ -69,11 +71,11 @@ export const mockPosts: Post[] = [
 ];
 
 export const mockTrendingCommunities: Community[] = [
-  { id: "c1", name: "r/nextjs", memberCount: "125K" },
-  { id: "c2", name: "r/react", memberCount: "320K" },
-  { id: "c3", name: "r/javascript", memberCount: "580K" },
-  { id: "c4", name: "r/typescript", memberCount: "210K" },
-  { id: "c5", name: "r/webdev", memberCount: "1.2M" },
+  { id: "c1", name: "r/nextjs", category: "Next.js", description: "The React framework for the web.", memberCount: "125K" },
+  { id: "c2", name: "r/react", category: "React", description: "A JavaScript library for building user interfaces.", memberCount: "320K" },
+  { id: "c3", name: "r/javascript", category: "JavaScript", description: "All things JavaScript.", memberCount: "580K" },
+  { id: "c4", name: "r/typescript", category: "JavaScript", description: "JavaScript with syntax for types.", memberCount: "210K" },
+  { id: "c5", name: "r/webdev", category: "Open Source", description: "A community for web developers.", memberCount: "1.2M" },
 ];
 
 export const trendingDiscussions = [

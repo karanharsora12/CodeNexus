@@ -1,33 +1,42 @@
-import { getSession } from "@/lib/auth-utils"
-import { History, FileText } from "lucide-react"
-import { db } from "@/lib/db"
-import { posts, communities, users, history, savedPosts } from "@/lib/db/schema"
-import { eq, desc } from "drizzle-orm"
-import { PostCard } from "@/components/posts/post-card"
-import { formatTimeAgo } from "@/lib/helper"
+import { getSession } from "@/lib/auth-utils";
+import { History, FileText, Clock } from "lucide-react";
+import { db } from "@/lib/db";
+import {
+  posts,
+  communities,
+  users,
+  history,
+  savedPosts,
+} from "@/lib/db/schema";
+import { eq, desc } from "drizzle-orm";
+import { PostCard } from "@/components/posts/post-card";
+import { formatTimeAgo } from "@/lib/helper";
 
 export default async function HistoryPage() {
   let user = await getSession();
 
   if (!user) {
-    // Fallback to mock user for prototype
     const [mockUser] = await db.select().from(users).limit(1);
     if (!mockUser) {
       return (
         <div className="flex flex-col items-center justify-center py-20 text-center gap-4">
-          <History className="h-16 w-16 text-muted-foreground/30" />
-          <h1 className="text-2xl font-bold">Authentication Required</h1>
-          <p className="text-muted-foreground">Please log in to view your browsing history.</p>
+          <Clock className="h-12 w-12 text-muted-foreground/30" />
+          <h1 className="text-xl font-semibold">Authentication Required</h1>
+          <p className="text-sm text-muted-foreground">
+            Please log in to view your browsing history.
+          </p>
         </div>
       );
     }
     user = mockUser;
   }
 
-  // Get saved post IDs for this user
   const savedPostIds = new Set<string>();
-  const saves = await db.select({ postId: savedPosts.postId }).from(savedPosts).where(eq(savedPosts.userId, user.id));
-  saves.forEach(s => savedPostIds.add(s.postId));
+  const saves = await db
+    .select({ postId: savedPosts.postId })
+    .from(savedPosts)
+    .where(eq(savedPosts.userId, user.id));
+  saves.forEach((s) => savedPostIds.add(s.postId));
 
   const dbHistoryPosts = await db
     .select({
@@ -47,7 +56,7 @@ export default async function HistoryPage() {
     .innerJoin(users, eq(posts.authorId, users.id))
     .where(eq(history.userId, user.id))
     .orderBy(desc(history.viewedAt))
-    .limit(50) // limit history to last 50 viewed
+    .limit(50);
 
   const formattedPosts = dbHistoryPosts.map((p) => ({
     ...p,
@@ -55,34 +64,55 @@ export default async function HistoryPage() {
     tags: p.tags || [],
     author: p.author || "Unknown",
     isSaved: savedPostIds.has(p.id),
-  }))
+  }));
 
   return (
-    <div className="flex flex-col gap-6 w-full max-w-3xl mx-auto xl:mx-0">
-      <div className="flex flex-col gap-2 pb-2 border-b border-border/60">
-        <h1 className="text-3xl font-bold tracking-tight text-foreground flex items-center gap-3">
-          <History className="h-8 w-8 text-primary" /> Browsing History
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 lg:gap-7">
+      {/* Header */}
+      <section className="flex flex-col gap-1.5 pb-1">
+        <h1 className="flex items-center gap-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-4xl">
+          <span className="grid size-9 place-items-center rounded-lg bg-primary/10 text-primary">
+            <History className="size-5" />
+          </span>
+          Browsing History
         </h1>
-        <p className="text-lg text-muted-foreground">
-          Posts and communities you've recently viewed.
+        <p className="max-w-prose text-sm leading-relaxed text-muted-foreground sm:text-base">
+          Posts and discussions you&apos;ve recently viewed.
         </p>
-      </div>
+      </section>
 
+      {/* Content */}
       {formattedPosts.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-24 text-center gap-4 border rounded-lg border-dashed bg-card/10">
-          <FileText className="h-12 w-12 text-muted-foreground/30" />
-          <h3 className="text-xl font-semibold">Your history is empty</h3>
-          <p className="text-muted-foreground max-w-sm">
-            You haven't viewed any discussions recently. Go explore the feed to fill this up!
-          </p>
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 py-20 text-center gap-4">
+          <span className="grid size-14 place-items-center rounded-full bg-muted/60 text-muted-foreground/40">
+            <FileText className="size-7" />
+          </span>
+          <div>
+            <h3 className="text-lg font-semibold text-foreground">
+              No history yet
+            </h3>
+            <p className="mt-1 max-w-xs text-sm text-muted-foreground">
+              Posts you view will appear here. Start exploring to build your
+              history.
+            </p>
+          </div>
         </div>
       ) : (
-        <div className="flex flex-col gap-3 pb-10 sm:gap-4">
-          {formattedPosts.map((post) => (
-            <PostCard key={post.id} post={post} />
-          ))}
-        </div>
+        <>
+          {/* Count */}
+          <p className="text-xs text-muted-foreground">
+            Showing {formattedPosts.length} recently viewed{" "}
+            {formattedPosts.length === 1 ? "post" : "posts"}
+          </p>
+
+          {/* Posts */}
+          <div className="flex flex-col gap-3 pb-10 sm:gap-4">
+            {formattedPosts.map((post) => (
+              <PostCard key={post.id} post={post} />
+            ))}
+          </div>
+        </>
       )}
     </div>
-  )
+  );
 }

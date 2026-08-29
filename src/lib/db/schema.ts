@@ -30,6 +30,9 @@ export const categories = pgTable("categories", {
 export const communities = pgTable("communities", {
   id: varchar("id", { length: 255 }).primaryKey(),
   name: varchar("name", { length: 255 }).notNull(),
+  categoryId: text("category_id")
+    .references(() => categories.id, { onDelete: "set null" }),
+  description: text("description"),
   memberCount: integer("member_count").notNull(),
   icon: text("icon"),
   createdAt: timestamp("created_at").defaultNow().notNull(),

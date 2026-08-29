@@ -1,28 +1,14 @@
-import { getSession } from "@/lib/auth-utils"
-import { Bookmark, Inbox } from "lucide-react"
-import { db } from "@/lib/db"
-import { posts, communities, users, savedPosts } from "@/lib/db/schema"
-import { eq, desc } from "drizzle-orm"
-import { PostCard } from "@/components/posts/post-card"
-import { formatTimeAgo } from "@/lib/helper"
+import { getSession } from "@/lib/auth-utils";
+import { Bookmark, Inbox, Clock } from "lucide-react";
+import { db } from "@/lib/db";
+import { posts, communities, users, savedPosts } from "@/lib/db/schema";
+import { eq, desc, count } from "drizzle-orm";
+import { PostCard } from "@/components/posts/post-card";
+import { formatTimeAgo } from "@/lib/helper";
+import Link from "next/link";
 
 export default async function SavedPage() {
   let user = await getSession();
-
-  if (!user) {
-    // Fallback to mock user for prototype
-    const [mockUser] = await db.select().from(users).limit(1);
-    if (!mockUser) {
-      return (
-        <div className="flex flex-col items-center justify-center py-20 text-center gap-4">
-          <Bookmark className="h-16 w-16 text-muted-foreground/30" />
-          <h1 className="text-2xl font-bold">Authentication Required</h1>
-          <p className="text-muted-foreground">Please log in to view your saved posts.</p>
-        </div>
-      );
-    }
-    user = mockUser;
-  }
 
   const dbSavedPosts = await db
     .select({
@@ -41,7 +27,7 @@ export default async function SavedPage() {
     .innerJoin(communities, eq(posts.communityId, communities.id))
     .innerJoin(users, eq(posts.authorId, users.id))
     .where(eq(savedPosts.userId, user.id))
-    .orderBy(desc(savedPosts.createdAt))
+    .orderBy(desc(savedPosts.createdAt));
 
   const formattedPosts = dbSavedPosts.map((p) => ({
     ...p,
@@ -49,34 +35,61 @@ export default async function SavedPage() {
     tags: p.tags || [],
     author: p.author || "Unknown",
     isSaved: true,
-  }))
+  }));
 
   return (
-    <div className="flex flex-col gap-6 w-full max-w-3xl mx-auto xl:mx-0">
-      <div className="flex flex-col gap-2 pb-2 border-b border-border/60">
-        <h1 className="text-3xl font-bold tracking-tight text-foreground flex items-center gap-3">
-          <Bookmark className="h-8 w-8 text-primary" /> Saved Posts
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 lg:gap-7">
+      {/* Header */}
+      <section className="flex flex-col gap-1.5 pb-1">
+        <h1 className="flex items-center gap-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-4xl">
+          <span className="grid size-9 place-items-center rounded-lg bg-primary/10 text-primary">
+            <Bookmark className="size-5" />
+          </span>
+          Saved Posts
         </h1>
-        <p className="text-lg text-muted-foreground">
-          Discussions and resources you've bookmarked for later.
+        <p className="max-w-prose text-sm leading-relaxed text-muted-foreground sm:text-base">
+          Discussions and resources you&apos;ve bookmarked for later.
         </p>
-      </div>
+      </section>
 
+      {/* Content */}
       {formattedPosts.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-24 text-center gap-4 border rounded-lg border-dashed bg-card/10">
-          <Inbox className="h-12 w-12 text-muted-foreground/30" />
-          <h3 className="text-xl font-semibold">No saved posts yet</h3>
-          <p className="text-muted-foreground max-w-sm">
-            When you find a post you want to read later, click the bookmark icon and it will show up here.
-          </p>
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 py-20 text-center gap-4">
+          <span className="grid size-14 place-items-center rounded-full bg-muted/60 text-muted-foreground/40">
+            <Inbox className="size-7" />
+          </span>
+          <div>
+            <h3 className="text-lg font-semibold text-foreground">
+              No saved posts yet
+            </h3>
+            <p className="mt-1 max-w-xs text-sm text-muted-foreground">
+              When you find a post you want to read later, click the bookmark
+              icon and it will show up here.
+            </p>
+          </div>
+          <Link
+            href="/"
+            className="mt-2 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            Browse Feed
+          </Link>
         </div>
       ) : (
-        <div className="flex flex-col gap-3 pb-10 sm:gap-4">
-          {formattedPosts.map((post) => (
-            <PostCard key={post.id} post={post} />
-          ))}
-        </div>
+        <>
+          {/* Count */}
+          <p className="text-xs text-muted-foreground">
+            {formattedPosts.length} saved{" "}
+            {formattedPosts.length === 1 ? "post" : "posts"}
+          </p>
+
+          {/* Posts */}
+          <div className="flex flex-col gap-3 pb-10 sm:gap-4">
+            {formattedPosts.map((post) => (
+              <PostCard key={post.id} post={post} />
+            ))}
+          </div>
+        </>
       )}
     </div>
-  )
+  );
 }

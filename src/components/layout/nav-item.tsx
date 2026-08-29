@@ -4,7 +4,6 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { buttonVariants } from "@/components/ui/button";
 
 interface NavItemProps {
   icon: React.ReactNode;
@@ -21,15 +20,14 @@ export function NavItem({ icon, label, href = "#" }: NavItemProps) {
     <Link
       href={href}
       className={cn(
-        buttonVariants({ variant: "ghost" }),
-        "w-full justify-start gap-3 rounded-lg h-10 px-3 transition-colors",
+        "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors duration-150",
         active
-          ? "bg-primary/10 font-semibold text-primary hover:bg-primary/15 hover:text-primary"
-          : "text-muted-foreground font-normal hover:bg-muted/60 hover:text-foreground",
+          ? "bg-muted text-foreground font-semibold"
+          : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
       )}
     >
       {icon}
-      {label}
+      <span className="truncate">{label}</span>
     </Link>
   );
 }

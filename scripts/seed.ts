@@ -3,6 +3,7 @@ import { db } from "../src/lib/db";
 import { users, communities, posts, categories } from "../src/lib/db/schema";
 import * as dotenv from "dotenv";
 import { v4 as uuidv4 } from "uuid";
+import { sql } from "drizzle-orm";
 
 dotenv.config({ path: ".env.local" });
 
@@ -12,26 +13,38 @@ async function main() {
   try {
     // 0. Insert Categories
     const categoriesData = [
-      { name: "JavaScript", icon: "TerminalSquare", order: 1 },
-      { name: "React", icon: "Code", order: 2 },
-      { name: "Next.js", icon: "Layers", order: 3 },
-      { name: "Python", icon: "TerminalSquare", order: 4 },
-      { name: "AI", icon: "Cpu", order: 5 },
-      { name: "DevOps", icon: "Globe", order: 6 },
-      { name: "Open Source", icon: "Code", order: 7 },
+      { id: uuidv4(), name: "JavaScript", icon: "TerminalSquare", order: 1 },
+      { id: uuidv4(), name: "React", icon: "Code", order: 2 },
+      { id: uuidv4(), name: "Next.js", icon: "Layers", order: 3 },
+      { id: uuidv4(), name: "Python", icon: "TerminalSquare", order: 4 },
+      { id: uuidv4(), name: "AI", icon: "Cpu", order: 5 },
+      { id: uuidv4(), name: "DevOps", icon: "Globe", order: 6 },
+      { id: uuidv4(), name: "Open Source", icon: "Code", order: 7 },
     ];
     await db.insert(categories).values(categoriesData).onConflictDoNothing();
+
+    const categoryMap = new Map<string, string>();
+    categoriesData.forEach((c) => categoryMap.set(c.name, c.id));
+
     console.log(`Inserted ${categoriesData.length} categories.`);
 
     // 1. Insert Communities
     const communityData = mockTrendingCommunities.map((c) => ({
       id: c.id,
       name: c.name,
+      categoryId: c.category ? categoryMap.get(c.category) : null,
+      description: c.description || null,
       // convert "125K" to 125000, etc.
       memberCount: parseMemberCount(c.memberCount),
     }));
 
-    await db.insert(communities).values(communityData).onConflictDoNothing();
+    await db.insert(communities).values(communityData).onConflictDoUpdate({
+      target: communities.id,
+      set: {
+        categoryId: sql`EXCLUDED.category_id`,
+        description: sql`EXCLUDED.description`,
+      }
+    });
     console.log(`Inserted ${communityData.length} communities.`);
 
     // 2. Extract unique authors and create users
@@ -43,7 +56,11 @@ async function main() {
       userMap.set(authorName, id);
       await db
         .insert(users)
-        .values({ id, name: authorName, email: `${authorName.replace(/\s+/g, '.').toLowerCase()}@example.com` })
+        .values({
+          id,
+          name: authorName,
+          email: `${authorName.replace(/\s+/g, ".").toLowerCase()}@example.com`,
+        })
         .onConflictDoNothing();
     }
     console.log(`Inserted ${uniqueAuthors.length} users.`);

@@ -1,9 +1,10 @@
 "use server"
 
 import { db } from "@/lib/db"
-import { savedPosts, users, history } from "@/lib/db/schema"
+import { savedPosts, users, history, posts } from "@/lib/db/schema"
 import { eq, and } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
+import { getSession } from "@/lib/auth-utils"
 
 export async function toggleSavePost(postId: string, path: string = "/") {
   if (!postId) {
@@ -11,10 +12,9 @@ export async function toggleSavePost(postId: string, path: string = "/") {
   }
 
   try {
-    // Get a mock user for now
-    const [user] = await db.select().from(users).limit(1)
+    const user = await getSession()
     if (!user) {
-      return { error: "No users found in database." }
+      return { error: "Not authenticated." }
     }
 
     // Check if already saved
@@ -59,8 +59,8 @@ export async function recordPostView(postId: string) {
   if (!postId) return { error: "Post ID is required." }
 
   try {
-    const [user] = await db.select().from(users).limit(1)
-    if (!user) return { error: "No user found." }
+    const user = await getSession()
+    if (!user) return { error: "Not authenticated." }
 
     // Upsert into history table
     await db
@@ -79,5 +79,54 @@ export async function recordPostView(postId: string) {
   } catch (error) {
     console.error("Failed to record post view:", error)
     return { error: "Failed to record post view." }
+  }
+}
+
+export async function createPost({
+  title,
+  communityId,
+  excerpt,
+  tags,
+}: {
+  title: string
+  communityId: string
+  excerpt: string
+  tags?: string[]
+}) {
+  if (!title.trim()) {
+    return { error: "Title is required." }
+  }
+  if (!communityId) {
+    return { error: "Please select a community." }
+  }
+  if (!excerpt.trim() || excerpt === "<p></p>") {
+    return { error: "Content is required." }
+  }
+
+  try {
+    const user = await getSession()
+    if (!user) {
+      return { error: "Not authenticated." }
+    }
+
+    const id = `post_${crypto.randomUUID().slice(0, 8)}`
+
+    await db.insert(posts).values({
+      id,
+      title: title.trim(),
+      communityId,
+      authorId: user.id,
+      excerpt,
+      tags: tags?.length ? tags : null,
+    })
+
+    revalidatePath("/")
+    revalidatePath("/popular")
+    revalidatePath("/communities")
+
+    return { success: true, postId: id }
+  } catch (error) {
+    console.error("Failed to create post:", error)
+    return { error: "Failed to create post." }
   }
 }

@@ -1,54 +1,58 @@
-import type { LucideIcon } from "lucide-react";
-import { TrendingUp, MessageCircle, ShieldCheck } from "lucide-react";
-import { CommunityCard } from "@/components/communities/community-card";
+import { TrendingUp, MessageCircle, ShieldCheck, Hash } from "lucide-react";
 import { db } from "@/lib/db";
 import { communities, posts } from "@/lib/db/schema";
-import { desc } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-
-import { formatMemberCount } from "@/lib/helper";
+import { formatTimeAgo } from "@/lib/helper";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 function SideSection({
-  icon: Icon,
   title,
+  action,
   children,
-  tinted = false,
 }: {
-  icon: LucideIcon;
   title: string;
+  action?: React.ReactNode;
   children: React.ReactNode;
-  tinted?: boolean;
 }) {
   return (
-    <section
-      className={cn(
-        "overflow-hidden rounded-2xl border bg-card shadow-sm",
-        tinted ? "border-primary/25 bg-primary/5" : "border-border/70"
-      )}
-    >
-      <header
-        className={cn(
-          "flex items-center gap-2 border-b px-4 py-3",
-          tinted ? "border-primary/20" : "border-border/50 bg-muted/20"
-        )}
-      >
-        <span
-          className={cn(
-            "grid size-7 shrink-0 place-items-center rounded-lg",
-            tinted ? "bg-primary/15 text-primary" : "bg-primary/10 text-primary"
-          )}
-        >
-          <Icon className="size-4" />
-        </span>
-        <h3 className="text-[13px] font-bold uppercase tracking-wider text-foreground">{title}</h3>
+    <section className="overflow-hidden rounded-xl border border-border/60 bg-card">
+      <header className="flex items-center justify-between border-b border-border/40 px-4 py-3">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-foreground/80">
+          {title}
+        </h3>
+        {action}
       </header>
-      <div className="p-2.5">{children}</div>
+      <div>{children}</div>
     </section>
   );
 }
 
+function communityHue(name: string): number {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+  }
+  return hash % 360;
+}
+
 export async function RightSidebar() {
+  const topPosts = await db
+    .select({
+      id: posts.id,
+      title: posts.title,
+      upvotes: posts.upvotes,
+      commentCount: posts.commentCount,
+      createdAt: posts.createdAt,
+      communityName: communities.name,
+      communityIcon: communities.icon,
+    })
+    .from(posts)
+    .innerJoin(communities, eq(posts.communityId, communities.id))
+    .orderBy(desc(posts.upvotes))
+    .limit(5);
+
   const dbCommunities = await db
     .select()
     .from(communities)
@@ -58,74 +62,181 @@ export async function RightSidebar() {
   const formattedCommunities = dbCommunities.map((c) => ({
     id: c.id,
     name: c.name,
-    memberCount: formatMemberCount(c.memberCount),
+    memberCount:
+      c.memberCount >= 1000
+        ? `${(c.memberCount / 1000).toFixed(0)}K`
+        : c.memberCount.toString(),
     icon: c.icon,
   }));
 
-  const topPosts = await db
-    .select({ title: posts.title })
-    .from(posts)
-    .orderBy(desc(posts.upvotes))
-    .limit(5);
-
-  const trendingDiscussions = topPosts.map((p) => p.title);
-
   return (
-    <div className="h-[calc(100vh-88px)] pr-1 pb-16 overflow-y-auto">
-      <div className="space-y-5">
-        {/* Trending Discussions */}
-        <SideSection icon={TrendingUp} title="Trending Discussions">
-          <div className="flex flex-col gap-0.5">
-            {trendingDiscussions.map((discussion, idx) => (
-              <Link
-                href={`/post/${discussion.toLowerCase().replace(/\s+/g, "-")}`}
-                key={idx}
-                className="group flex items-start gap-3 rounded-xl p-2.5 transition-colors hover:bg-muted/50"
-              >
-                <span className="mt-px w-4 shrink-0 pt-0.5 text-right font-mono text-xs font-semibold text-muted-foreground/60 transition-colors group-hover:text-primary">
-                  {idx + 1}
+    <div className="w-full py-6">
+      <div className="space-y-3.5 mr-5">
+        {/* Trending Posts - Reddit style */}
+        <SideSection
+          title="Trending"
+          action={
+            <button className="text-xs font-semibold text-primary hover:underline">
+              Clear
+            </button>
+          }
+        >
+          <div className="divide-y divide-border/40">
+            {topPosts.map((post) => {
+              const hue = communityHue(post.communityName);
+              return (
+                <Link
+                  key={post.id}
+                  href={`/post/${post.id}`}
+                  className="group flex gap-3 px-4 py-3 transition-colors hover:bg-muted/40"
+                >
+                  {/* Community Avatar */}
+                  <Avatar className="size-8 shrink-0">
+                    <AvatarImage src={post.communityIcon || undefined} />
+                    <AvatarFallback
+                      className="text-[10px] font-bold text-white"
+                      style={{ backgroundColor: `hsl(${hue} 72% 50%)` }}
+                    >
+                      {post.communityName.slice(0, 2).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+
+                  {/* Content */}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <span className="font-medium text-foreground/80">
+                        r/{post.communityName}
+                      </span>
+                      <span>·</span>
+                      <span>{formatTimeAgo(post.createdAt)}</span>
+                    </div>
+                    <h4 className="mt-0.5 text-[13px] font-semibold leading-snug text-foreground/90 transition-colors group-hover:text-primary line-clamp-2">
+                      {post.title}
+                    </h4>
+                    <div className="mt-1.5 flex items-center gap-3 text-[11px] text-muted-foreground">
+                      <span className="flex items-center gap-1">
+                        <TrendingUp className="size-3" />
+                        {post.upvotes} upvotes
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <MessageCircle className="size-3" />
+                        {post.commentCount} comments
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+            {topPosts.length === 0 && (
+              <p className="px-4 py-8 text-center text-xs text-muted-foreground">
+                No trending posts yet
+              </p>
+            )}
+          </div>
+        </SideSection>
+
+        {/* Communities - Reddit style */}
+        <SideSection
+          title="Communities"
+          action={
+            <Link
+              href="/communities"
+              className="text-xs font-semibold text-primary hover:underline"
+            >
+              See All
+            </Link>
+          }
+        >
+          <div className="divide-y divide-border/40">
+            {formattedCommunities.map((community) => {
+              const hue = communityHue(community.name);
+              return (
+                <Link
+                  key={community.id}
+                  href={`/communities/${community.id}`}
+                  className="group flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-muted/40"
+                >
+                  <Avatar className="size-7 shrink-0">
+                    <AvatarImage src={community.icon || undefined} />
+                    <AvatarFallback
+                      className="text-[9px] font-bold text-white"
+                      style={{ backgroundColor: `hsl(${hue} 72% 50%)` }}
+                    >
+                      {community.name.slice(0, 2).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-foreground/90 transition-colors group-hover:text-primary">
+                      {community.name}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {community.memberCount} members
+                    </p>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </SideSection>
+
+        {/* Guidelines */}
+        <section className="rounded-xl border border-primary/20 bg-primary/[0.03] p-4">
+          <div className="mb-2 flex items-center gap-2">
+            <span className="grid size-6 place-items-center rounded-md bg-primary/15 text-primary">
+              <ShieldCheck className="size-3.5" />
+            </span>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-foreground/80">
+              Guidelines
+            </h3>
+          </div>
+          <div className="space-y-1.5">
+            {[
+              "Be respectful and constructive",
+              "Share knowledge openly",
+              "No spam or self-promotion",
+              "Keep discussions relevant",
+            ].map((rule, idx) => (
+              <div key={idx} className="flex items-start gap-2">
+                <Hash className="mt-0.5 size-3 shrink-0 text-primary/60" />
+                <span className="text-xs leading-relaxed text-muted-foreground">
+                  {rule}
                 </span>
-                <p className="line-clamp-2 text-sm font-medium leading-snug text-foreground/90 transition-colors group-hover:text-primary">
-                  {discussion}
-                </p>
-              </Link>
+              </div>
             ))}
           </div>
-        </SideSection>
+        </section>
 
-        {/* Popular Communities */}
-        <SideSection icon={MessageCircle} title="Popular Communities">
-          <div className="flex flex-col gap-0.5">
-            {formattedCommunities.map((community) => (
-              <CommunityCard key={community.id} community={community} />
-            ))}
+        {/* Footer */}
+        <div className="px-3 pt-1">
+          <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground/60">
+            <Link
+              href="/about"
+              className="transition-colors hover:text-foreground/60"
+            >
+              About
+            </Link>
+            <Link
+              href="/careers"
+              className="transition-colors hover:text-foreground/60"
+            >
+              Careers
+            </Link>
+            <Link
+              href="/terms"
+              className="transition-colors hover:text-foreground/60"
+            >
+              Terms
+            </Link>
+            <Link
+              href="/privacy"
+              className="transition-colors hover:text-foreground/60"
+            >
+              Privacy
+            </Link>
           </div>
-        </SideSection>
-
-        {/* Community Guidelines */}
-        <SideSection icon={ShieldCheck} title="Community Guidelines" tinted>
-          <ul className="space-y-2 pl-4 text-xs text-muted-foreground list-disc">
-            <li>Be respectful and constructive</li>
-            <li>Share knowledge openly</li>
-            <li>No spam or self-promotion</li>
-            <li>Keep discussions strictly relevant</li>
-          </ul>
-        </SideSection>
-
-        <div className="px-3 text-xs text-muted-foreground/60 flex flex-wrap gap-x-3 gap-y-1">
-          <Link href="/about" className="hover:underline">
-            About
-          </Link>
-          <Link href="/careers" className="hover:underline">
-            Careers
-          </Link>
-          <Link href="/terms" className="hover:underline">
-            Terms
-          </Link>
-          <Link href="/privacy" className="hover:underline">
-            Privacy
-          </Link>
-          <span className="mt-1 w-full">© 2026 DevNexus</span>
+          <p className="mt-2 text-[11px] text-muted-foreground/40">
+            &copy; 2026 DevNexus
+          </p>
         </div>
       </div>
     </div>
