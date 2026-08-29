@@ -2,10 +2,9 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { users, otps } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
-import { Resend } from "resend";
+import { render } from "@react-email/components";
 import OtpEmail from "@/components/emails/otp-email";
-
-const resend = new Resend(process.env.RESEND_API_KEY || "re_dummy_key");
+import { sendMail } from "@/lib/mail";
 
 export async function POST(req: Request) {
   try {
@@ -60,24 +59,25 @@ export async function POST(req: Request) {
     });
 
     // For local testing without an API key, we just log it.
-    if (!process.env.RESEND_API_KEY) {
+    if (!process.env.SMTP_PASSWORD || !process.env.SMTP_USER) {
       console.log(`[OTP] Generated OTP for ${email}: ${code}`);
       return NextResponse.json({
         success: true,
-        message: "OTP logged to console (No Resend API Key)",
+        message: "OTP logged to console (No SMTP credentials)",
       });
     }
 
-    const { error } = await resend.emails.send({
-      from: "CodeNexus <noreply@codenexus.com>",
+    const emailHtml = await render(
+      OtpEmail({ validationCode: code, type }) as React.ReactElement
+    );
+
+    const result = await sendMail({
       to: email,
-      subject:
-        type === "register" ? "Welcome to CodeNexus!" : "Sign in to CodeNexus",
-      react: OtpEmail({ validationCode: code, type }),
+      subject: type === "register" ? "Welcome to CodeNexus!" : "Sign in to CodeNexus",
+      html: emailHtml,
     });
 
-    if (error) {
-      console.error("Resend API error:", error);
+    if (!result.success) {
       return NextResponse.json(
         { error: "Failed to send email" },
         { status: 500 },
