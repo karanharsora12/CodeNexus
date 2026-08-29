@@ -2,13 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import {
-  PenSquare,
-  ChevronDown,
-  X,
-  ArrowLeft,
-  Info,
-} from "lucide-react";
+import { PenSquare, ChevronDown, X, ArrowLeft, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
@@ -145,7 +139,7 @@ export function NewPostForm({
                     </AvatarFallback>
                   </Avatar>
                   <span className="font-medium text-foreground">
-                    r/{selectedCommunity.name}
+                    {selectedCommunity.name}
                   </span>
                 </>
               ) : (
@@ -191,7 +185,7 @@ export function NewPostForm({
                         </AvatarFallback>
                       </Avatar>
                       <span className="font-medium text-foreground">
-                        r/{community.name}
+                        {community.name}
                       </span>
                     </button>
                   ))}

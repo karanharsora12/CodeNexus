@@ -4,7 +4,7 @@ import { communities, posts } from "@/lib/db/schema";
 import { desc, eq } from "drizzle-orm";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { formatTimeAgo } from "@/lib/helper";
+import { formatTimeAgo, getCommunityColor } from "@/lib/helper";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 function SideSection({
@@ -27,14 +27,6 @@ function SideSection({
       <div>{children}</div>
     </section>
   );
-}
-
-function communityHue(name: string): number {
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
-  }
-  return hash % 360;
 }
 
 export async function RightSidebar() {
@@ -76,7 +68,7 @@ export async function RightSidebar() {
         <SideSection title="Trending">
           <div className="divide-y divide-border/40">
             {topPosts.map((post) => {
-              const hue = communityHue(post.communityName);
+              const color = getCommunityColor(post.communityName);
               return (
                 <Link
                   key={post.id}
@@ -87,8 +79,8 @@ export async function RightSidebar() {
                   <Avatar className="size-8 shrink-0">
                     <AvatarImage src={post.communityIcon || undefined} />
                     <AvatarFallback
-                      className="text-[10px] font-bold text-white"
-                      style={{ backgroundColor: `hsl(${hue} 72% 50%)` }}
+                      className="text-[10px] font-bold"
+                      style={{ backgroundColor: color.bg, color: color.text }}
                     >
                       {post.communityName.slice(0, 2).toUpperCase()}
                     </AvatarFallback>
@@ -98,7 +90,7 @@ export async function RightSidebar() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                       <span className="font-medium text-foreground/80">
-                        r/{post.communityName}
+                        {post.communityName}
                       </span>
                       <span>·</span>
                       <span>{formatTimeAgo(post.createdAt)}</span>
